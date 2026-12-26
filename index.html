@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="AteliêPro — Sistema de gestão para ateliês de costura: pedidos, materiais, relatórios e tabela de preços.">
+  <meta name="description" content="AteliêPro — Sistema de gestão para ateliês de costura: pedidos, recebimentos, materiais, relatórios e tabela de preços.">
   <title>AteliêPro — Gestão de Costura</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -29,18 +29,12 @@
               400: '#e2887d', 500: '#c96156', 600: '#a8473d', 700: '#8a372f',
               800: '#712f29', 900: '#5e2b26', 950: '#331411',
             },
-            wine: {
-              50: '#faf5f7', 100: '#f4e8ed', 200: '#e8d1da', 300: '#d5adbc',
-              400: '#bc7f97', 500: '#a25d79', 600: '#874663', 700: '#6f3750',
-              800: '#5c2f43', 900: '#4d2938',
-            },
             cream: '#FAF8F6',
             canvas: '#F7F4F1',
           },
           boxShadow: {
             'soft': '0 1px 2px 0 rgb(28 25 23 / 0.04), 0 1px 3px 0 rgb(28 25 23 / 0.05)',
             'card': '0 1px 3px 0 rgb(28 25 23 / 0.05), 0 4px 12px -2px rgb(28 25 23 / 0.04)',
-            'elevated': '0 4px 12px -2px rgb(28 25 23 / 0.08), 0 12px 32px -8px rgb(28 25 23 / 0.10)',
             'modal': '0 24px 64px -12px rgb(28 25 23 / 0.25)',
           },
           keyframes: {
@@ -59,11 +53,8 @@
   <style>
     html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
     body {
-      background-color: #F7F4F1;
-      color: #1c1917;
-      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
+      background-color: #F7F4F1; color: #1c1917;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
       -webkit-tap-highlight-color: transparent;
     }
     :focus-visible { outline: 2px solid #c96156; outline-offset: 2px; border-radius: 8px; }
@@ -89,10 +80,7 @@
     }
     .table-row-hover { transition: background-color 150ms ease; }
 
-    @keyframes cloud-pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
+    @keyframes cloud-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
     @media print {
       .no-print { display: none !important; }
@@ -102,10 +90,7 @@
       .page-section { display: block !important; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.001ms !important;
-        transition-duration: 0.001ms !important;
-      }
+      *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
     }
   </style>
 </head>
@@ -114,14 +99,10 @@
 
   <!-- ==================== SIDEBAR DESKTOP ==================== -->
   <aside class="no-print hidden md:flex md:flex-col md:w-72 bg-white border-r border-stone-200/70 fixed h-full z-30">
-
-    <!-- Marca + Status Nuvem -->
     <div class="px-6 pt-6 pb-4 border-b border-stone-100">
       <div class="flex items-center gap-3">
-        <div class="relative">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-card">
-            <i data-lucide="scissors" class="w-5 h-5"></i>
-          </div>
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-card">
+          <i data-lucide="scissors" class="w-5 h-5"></i>
         </div>
         <div class="leading-tight flex-1 min-w-0">
           <h1 class="font-display font-bold text-lg text-stone-900 tracking-tight">AteliêPro</h1>
@@ -137,8 +118,7 @@
       </div>
     </div>
 
-    <!-- Navegação -->
-    <nav class="flex-1 px-3 py-2 space-y-1" aria-label="Navegação principal">
+    <nav class="flex-1 px-3 py-2 space-y-1 overflow-y-auto" aria-label="Navegação principal">
       <p class="px-3 pt-2 pb-1 text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em]">Principal</p>
       <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
         <i data-lucide="layout-dashboard" class="w-[18px] h-[18px] shrink-0"></i>
@@ -147,6 +127,11 @@
       <button onclick="navigate('pedidos')" data-nav="pedidos" class="nav-btn nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
         <i data-lucide="clipboard-list" class="w-[18px] h-[18px] shrink-0"></i>
         <span>Pedidos & Costuras</span>
+      </button>
+      <button onclick="navigate('receber')" data-nav="receber" class="nav-btn nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+        <i data-lucide="hand-coins" class="w-[18px] h-[18px] shrink-0"></i>
+        <span class="flex-1 text-left">A Receber</span>
+        <span id="nav-receber-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 hidden">0</span>
       </button>
       <button onclick="navigate('materiais')" data-nav="materiais" class="nav-btn nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
         <i data-lucide="spool" class="w-[18px] h-[18px] shrink-0"></i>
@@ -164,15 +149,12 @@
       </button>
     </nav>
 
-    <!-- Ações rápidas -->
     <div class="p-3 border-t border-stone-100 space-y-2">
       <button onclick="openPedidoModal()" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-medium text-sm shadow-soft hover:shadow-card flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
-        <i data-lucide="plus" class="w-4 h-4"></i>
-        <span>Novo Pedido</span>
+        <i data-lucide="plus" class="w-4 h-4"></i><span>Novo Pedido</span>
       </button>
       <button onclick="openMaterialModal()" class="w-full py-2.5 px-4 bg-stone-900 hover:bg-stone-800 text-white rounded-xl font-medium text-sm shadow-soft hover:shadow-card flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
-        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-        <span>Novo Gasto</span>
+        <i data-lucide="shopping-cart" class="w-4 h-4"></i><span>Novo Gasto</span>
       </button>
     </div>
   </aside>
@@ -203,78 +185,92 @@
     </div>
   </header>
 
-  <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+  <!-- ==================== MAIN ==================== -->
   <main class="flex-1 md:ml-72 pb-24 md:pb-10 px-4 sm:px-6 lg:px-10 pt-6 max-w-[1400px] w-full mx-auto">
 
-    <!-- PÁGINA 1: DASHBOARD -->
+    <!-- ==================== DASHBOARD ==================== -->
     <section id="page-dashboard" class="page-section space-y-6 animate-fade-in">
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <p class="text-[11px] font-semibold text-brand-600 uppercase tracking-[0.14em] mb-1.5">Visão geral</p>
           <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">Caixa do Ateliê</h2>
-          <p class="text-sm text-stone-500 mt-1.5">Faturamento, gastos com materiais e lucro líquido em tempo real.</p>
+          <p class="text-sm text-stone-500 mt-1.5">Faturamento confirmado, valores a receber e saúde financeira do ateliê.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
           <button onclick="openMaterialModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98]">
-            <i data-lucide="shopping-cart" class="w-4 h-4 text-rose-500"></i>
-            <span>Novo Gasto</span>
+            <i data-lucide="shopping-cart" class="w-4 h-4 text-rose-500"></i><span>Novo Gasto</span>
           </button>
           <button onclick="openPedidoModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-soft hover:shadow-card transition active:scale-[0.98]">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Novo Pedido</span>
+            <i data-lucide="plus" class="w-4 h-4"></i><span>Novo Pedido</span>
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Faturamento</span>
-            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+      <!-- 5 KPIs: Caixa, A Receber, Em Aberto, Gastos, Lucro -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+
+        <div class="card-pattern bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card print-shadow-none">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Faturamento</span>
+            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <i data-lucide="trending-up" class="w-4 h-4"></i>
             </div>
           </div>
-          <p id="stat-caixa" class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">R$ 0,00</p>
-          <p id="stat-a-receber-sub" class="text-xs text-emerald-600 font-medium mt-1.5 flex items-center gap-1">
+          <p id="stat-caixa" class="text-xl font-bold text-stone-900 tracking-tight tabular-nums">R$ 0,00</p>
+          <p class="text-[11px] text-emerald-600 font-medium mt-1 flex items-center gap-1">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Recebido no caixa
           </p>
         </div>
 
-        <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Gastos Materiais</span>
-            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-              <i data-lucide="trending-down" class="w-4 h-4"></i>
+        <button onclick="navigate('receber')" class="text-left card-pattern bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card hover:shadow-elevated transition print-shadow-none relative group" title="Ver serviços aguardando pagamento">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] font-semibold text-stone-500 uppercase tracking-[0.1em]">A Receber</span>
+            <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:bg-sky-100 transition">
+              <i data-lucide="hand-coins" class="w-4 h-4"></i>
             </div>
           </div>
-          <p id="stat-gastos" class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">R$ 0,00</p>
-          <p id="stat-gastos-qtd" class="text-xs text-rose-600 font-medium mt-1.5 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> 0 compras registradas
+          <p id="stat-receber-valor" class="text-xl font-bold text-sky-700 tracking-tight tabular-nums">R$ 0,00</p>
+          <p class="text-[11px] text-sky-600 font-medium mt-1 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+            <span id="stat-receber-count">0 pedidos</span> · aguardando
           </p>
-        </div>
+        </button>
 
-        <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Lucro Líquido</span>
-            <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
-              <i data-lucide="wallet" class="w-4 h-4"></i>
-            </div>
-          </div>
-          <p id="stat-lucro" class="text-2xl font-bold text-brand-600 tracking-tight tabular-nums">R$ 0,00</p>
-          <p class="text-xs text-stone-400 font-medium mt-1.5">Receitas − Despesas</p>
-        </div>
-
-        <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Em Aberto</span>
-            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+        <div class="card-pattern bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card print-shadow-none">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Em Aberto</span>
+            <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
               <i data-lucide="clock" class="w-4 h-4"></i>
             </div>
           </div>
-          <p id="stat-abertos" class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">0</p>
-          <p id="stat-receber" class="text-xs text-amber-600 font-medium mt-1.5 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> R$ 0,00 a receber
+          <p id="stat-abertos" class="text-xl font-bold text-stone-900 tracking-tight tabular-nums">0</p>
+          <p class="text-[11px] text-amber-600 font-medium mt-1 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Pendente + Andamento
           </p>
+        </div>
+
+        <div class="card-pattern bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card print-shadow-none">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Gastos</span>
+            <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <i data-lucide="trending-down" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <p id="stat-gastos" class="text-xl font-bold text-stone-900 tracking-tight tabular-nums">R$ 0,00</p>
+          <p id="stat-gastos-qtd" class="text-[11px] text-rose-600 font-medium mt-1 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> 0 compras
+          </p>
+        </div>
+
+        <div class="card-pattern bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card print-shadow-none">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Lucro</span>
+            <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+              <i data-lucide="wallet" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <p id="stat-lucro" class="text-xl font-bold text-brand-600 tracking-tight tabular-nums">R$ 0,00</p>
+          <p class="text-[11px] text-stone-400 font-medium mt-1">Caixa − Gastos</p>
         </div>
       </div>
 
@@ -318,13 +314,13 @@
       </div>
     </section>
 
-    <!-- PÁGINA 2: PEDIDOS -->
+    <!-- ==================== PEDIDOS ==================== -->
     <section id="page-pedidos" class="page-section hidden space-y-5 animate-fade-in">
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <p class="text-[11px] font-semibold text-brand-600 uppercase tracking-[0.14em] mb-1.5">Operação</p>
           <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">Pedidos & Costuras</h2>
-          <p class="text-sm text-stone-500 mt-1.5">Gerencie solicitações, prazos e status de entrega.</p>
+          <p class="text-sm text-stone-500 mt-1.5">Gerencie solicitações, prazos, status e pagamentos.</p>
         </div>
         <button onclick="openPedidoModal()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-soft hover:shadow-card transition active:scale-[0.98] no-print">
           <i data-lucide="plus" class="w-4 h-4"></i><span>Novo Pedido</span>
@@ -343,6 +339,8 @@
               <option value="Pendente">Pendente</option>
               <option value="Em Andamento">Em Andamento</option>
               <option value="Concluído">Concluído</option>
+              <option value="A Receber">Só A Receber</option>
+              <option value="Pago">Só Pagos</option>
             </select>
           </div>
           <div class="md:col-span-4">
@@ -363,7 +361,7 @@
                 <th class="py-3.5 px-4">Solicitação</th>
                 <th class="py-3.5 px-4">Conclusão</th>
                 <th class="py-3.5 px-4 text-right">Valor</th>
-                <th class="py-3.5 px-4 text-center">Status</th>
+                <th class="py-3.5 px-4 text-center">Status & Pagamento</th>
                 <th class="py-3.5 px-5 text-right">Ações</th>
               </tr>
             </thead>
@@ -383,7 +381,83 @@
       </div>
     </section>
 
-    <!-- PÁGINA 3: MATERIAIS -->
+    <!-- ==================== A RECEBER (NOVO) ==================== -->
+    <section id="page-receber" class="page-section hidden space-y-5 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <p class="text-[11px] font-semibold text-sky-600 uppercase tracking-[0.14em] mb-1.5">Pagamentos</p>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">A Receber</h2>
+          <p class="text-sm text-stone-500 mt-1.5">Serviços já concluídos que aguardam o pagamento do cliente.</p>
+        </div>
+      </div>
+
+      <!-- Resumo -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="card-pattern bg-gradient-to-br from-sky-50 to-white rounded-2xl p-5 border border-sky-200/70 shadow-card print-shadow-none">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] font-semibold text-sky-700 uppercase tracking-[0.1em]">Total a receber</span>
+            <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+              <i data-lucide="hand-coins" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <p id="receber-total" class="text-2xl font-bold text-sky-700 tracking-tight tabular-nums">R$ 0,00</p>
+          <p class="text-xs text-sky-600 font-medium mt-1.5">Aguardando recebimento</p>
+        </div>
+
+        <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Pendências</span>
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="list-checks" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <p id="receber-count" class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">0</p>
+          <p class="text-xs text-stone-400 mt-1.5">Pedidos aguardando</p>
+        </div>
+
+        <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Mais antigo</span>
+            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <i data-lucide="hourglass" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <p id="receber-mais-antigo" class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">—</p>
+          <p id="receber-mais-antigo-cliente" class="text-xs text-stone-400 mt-1.5 truncate">Nada pendente</p>
+        </div>
+      </div>
+
+      <!-- Tabela Desktop -->
+      <div class="hidden lg:block bg-white rounded-2xl border border-stone-200/70 shadow-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-stone-50/70 border-b border-stone-200/70 text-[11px] font-semibold text-stone-500 uppercase tracking-[0.08em]">
+              <tr>
+                <th class="py-3.5 px-5">Cliente</th>
+                <th class="py-3.5 px-4">Serviço</th>
+                <th class="py-3.5 px-4">Concluído em</th>
+                <th class="py-3.5 px-4 text-center">Aguardando</th>
+                <th class="py-3.5 px-4 text-right">Valor</th>
+                <th class="py-3.5 px-5 text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="receber-tbody-desktop" class="divide-y divide-stone-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="receber-cards-mobile" class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:hidden"></div>
+
+      <div id="receber-empty" class="hidden bg-white rounded-2xl p-12 border border-stone-200/70 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="party-popper" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-display font-bold text-stone-800 text-lg tracking-tight">Tudo em dia!</h3>
+        <p class="text-sm text-stone-400 mt-1">Nenhum pagamento pendente no momento.</p>
+      </div>
+    </section>
+
+    <!-- ==================== MATERIAIS ==================== -->
     <section id="page-materiais" class="page-section hidden space-y-5 animate-fade-in">
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
@@ -400,31 +474,23 @@
         <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Total gasto</span>
-            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-              <i data-lucide="wallet" class="w-4 h-4"></i>
-            </div>
+            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></div>
           </div>
           <p id="mat-stat-total" class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">R$ 0,00</p>
           <p class="text-xs text-stone-400 mt-1.5">Acumulado em compras</p>
         </div>
-
         <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Gasto no mês</span>
-            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <i data-lucide="calendar" class="w-4 h-4"></i>
-            </div>
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="calendar" class="w-4 h-4"></i></div>
           </div>
           <p id="mat-stat-mes" class="text-2xl font-bold text-rose-600 tracking-tight tabular-nums">R$ 0,00</p>
           <p id="mat-stat-mes-nome" class="text-xs text-stone-400 mt-1.5">Mês vigente</p>
         </div>
-
         <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Itens</span>
-            <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-500 flex items-center justify-center">
-              <i data-lucide="package" class="w-4 h-4"></i>
-            </div>
+            <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-500 flex items-center justify-center"><i data-lucide="package" class="w-4 h-4"></i></div>
           </div>
           <p id="mat-stat-qtd" class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">0</p>
           <p class="text-xs text-stone-400 mt-1.5">Compras cadastradas</p>
@@ -482,30 +548,28 @@
       </div>
     </section>
 
-    <!-- PÁGINA 4: RELATÓRIOS -->
+    <!-- ==================== RELATÓRIOS ==================== -->
     <section id="page-relatorios" class="page-section hidden space-y-6 animate-fade-in">
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 no-print">
         <div>
           <p class="text-[11px] font-semibold text-brand-600 uppercase tracking-[0.14em] mb-1.5">Análise</p>
           <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">Relatórios & Gráficos</h2>
-          <p class="text-sm text-stone-500 mt-1.5">Receitas, despesas, lucro líquido e ranking de serviços.</p>
+          <p class="text-sm text-stone-500 mt-1.5">Caixa confirmado, valores a receber, gastos e ranking de serviços.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="exportCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98]">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
-            <span>Exportar CSV</span>
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i><span>Exportar CSV</span>
           </button>
           <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98]">
-            <i data-lucide="printer" class="w-4 h-4"></i>
-            <span>Imprimir</span>
+            <i data-lucide="printer" class="w-4 h-4"></i><span>Imprimir</span>
           </button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-2xl p-6 border border-stone-200/70 shadow-card print-shadow-none">
-          <h3 class="font-display font-bold text-stone-900 text-lg tracking-tight">Receitas vs. Despesas</h3>
-          <p class="text-xs text-stone-500 mt-0.5 mb-5">Comparativo financeiro e lucro líquido</p>
+          <h3 class="font-display font-bold text-stone-900 text-lg tracking-tight">Caixa vs. A Receber vs. Gastos</h3>
+          <p class="text-xs text-stone-500 mt-0.5 mb-5">Comparativo financeiro (só pagos entram em Receitas)</p>
           <div class="relative h-[260px]"><canvas id="financeiroChart"></canvas></div>
         </div>
         <div class="bg-white rounded-2xl p-6 border border-stone-200/70 shadow-card print-shadow-none">
@@ -524,7 +588,8 @@
                 <tr class="border-b border-stone-200 text-[11px] font-semibold text-stone-500 uppercase tracking-[0.08em]">
                   <th class="pb-3 pr-3">Serviço</th>
                   <th class="pb-3 px-2 text-center">Qtd.</th>
-                  <th class="pb-3 px-2 text-right">Concluído</th>
+                  <th class="pb-3 px-2 text-right">Pago</th>
+                  <th class="pb-3 px-2 text-right">A receber</th>
                   <th class="pb-3 pl-2 text-right">Total</th>
                 </tr>
               </thead>
@@ -550,36 +615,30 @@
         </div>
       </div>
 
-      <!-- Backup Manual (JSON) -->
       <div class="no-print bg-white rounded-2xl p-6 border border-stone-200/70 shadow-card">
         <div class="flex items-start gap-3 mb-5">
-          <div class="w-10 h-10 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0">
-            <i data-lucide="database" class="w-5 h-5"></i>
-          </div>
+          <div class="w-10 h-10 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i data-lucide="database" class="w-5 h-5"></i></div>
           <div>
             <h3 class="font-display font-bold text-stone-900 text-lg tracking-tight">Backup manual (JSON)</h3>
-            <p class="text-xs text-stone-500 mt-0.5">Seus dados já são sincronizados automaticamente na nuvem. Use esta seção para backups locais adicionais.</p>
+            <p class="text-xs text-stone-500 mt-0.5">Seus dados já são sincronizados na nuvem. Use para backups locais adicionais.</p>
           </div>
         </div>
         <div class="flex flex-wrap gap-2.5">
           <button onclick="exportJSON()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-brand-50 hover:bg-brand-100 text-brand-700 rounded-xl text-sm font-medium transition active:scale-[0.98]">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span>Baixar backup (JSON)</span>
+            <i data-lucide="download" class="w-4 h-4"></i><span>Baixar backup (JSON)</span>
           </button>
           <label class="inline-flex items-center gap-2 px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-sm font-medium transition cursor-pointer active:scale-[0.98]">
-            <i data-lucide="upload" class="w-4 h-4"></i>
-            <span>Restaurar backup</span>
+            <i data-lucide="upload" class="w-4 h-4"></i><span>Restaurar backup</span>
             <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
           </label>
           <button onclick="confirmarResetDados()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-sm font-medium transition active:scale-[0.98] sm:ml-auto">
-            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-            <span>Restaurar exemplos</span>
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Restaurar exemplos</span>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- PÁGINA 5: SERVIÇOS -->
+    <!-- ==================== SERVIÇOS ==================== -->
     <section id="page-servicos" class="page-section hidden space-y-5 animate-fade-in">
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
@@ -611,43 +670,43 @@
 
   </main>
 
-  <!-- ==================== NAV MOBILE ==================== -->
-  <nav class="no-print md:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-stone-200/70 z-30 px-2 pb-[env(safe-area-inset-bottom)]" aria-label="Navegação inferior">
+  <!-- ==================== NAV MOBILE (6 itens) ==================== -->
+  <nav class="no-print md:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-stone-200/70 z-30 px-1 pb-[env(safe-area-inset-bottom)]" aria-label="Navegação inferior">
     <div class="flex items-center justify-around py-2">
-      <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn-mobile nav-mobile-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
-        <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Início</span>
+      <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn-mobile nav-mobile-item flex-1 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-xl text-[9px] font-semibold transition">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Início</span>
       </button>
-      <button onclick="navigate('pedidos')" data-nav="pedidos" class="nav-btn-mobile nav-mobile-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
-        <i data-lucide="clipboard-list" class="w-5 h-5"></i><span>Pedidos</span>
+      <button onclick="navigate('pedidos')" data-nav="pedidos" class="nav-btn-mobile nav-mobile-item flex-1 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-xl text-[9px] font-semibold transition">
+        <i data-lucide="clipboard-list" class="w-4 h-4"></i><span>Pedidos</span>
       </button>
-      <button onclick="navigate('materiais')" data-nav="materiais" class="nav-btn-mobile nav-mobile-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
-        <i data-lucide="spool" class="w-5 h-5"></i><span>Materiais</span>
+      <button onclick="navigate('receber')" data-nav="receber" class="nav-btn-mobile nav-mobile-item flex-1 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-xl text-[9px] font-semibold transition relative">
+        <i data-lucide="hand-coins" class="w-4 h-4"></i><span>Receber</span>
+        <span id="nav-receber-badge-mobile" class="absolute top-1 right-1.5 w-4 h-4 rounded-full bg-sky-500 text-white text-[8px] font-bold flex items-center justify-center hidden">0</span>
       </button>
-      <button onclick="navigate('relatorios')" data-nav="relatorios" class="nav-btn-mobile nav-mobile-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
-        <i data-lucide="bar-chart-3" class="w-5 h-5"></i><span>Relatórios</span>
+      <button onclick="navigate('materiais')" data-nav="materiais" class="nav-btn-mobile nav-mobile-item flex-1 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-xl text-[9px] font-semibold transition">
+        <i data-lucide="spool" class="w-4 h-4"></i><span>Materiais</span>
       </button>
-      <button onclick="navigate('servicos')" data-nav="servicos" class="nav-btn-mobile nav-mobile-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
-        <i data-lucide="tags" class="w-5 h-5"></i><span>Preços</span>
+      <button onclick="navigate('relatorios')" data-nav="relatorios" class="nav-btn-mobile nav-mobile-item flex-1 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-xl text-[9px] font-semibold transition">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Relatórios</span>
+      </button>
+      <button onclick="navigate('servicos')" data-nav="servicos" class="nav-btn-mobile nav-mobile-item flex-1 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-xl text-[9px] font-semibold transition">
+        <i data-lucide="tags" class="w-4 h-4"></i><span>Preços</span>
       </button>
     </div>
   </nav>
 
-  <!-- ==================== MODAIS ==================== -->
+  <!-- ==================== MODAL PEDIDO ==================== -->
   <div id="modal-pedido" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="animate-modal-in bg-white rounded-2xl w-full max-w-lg shadow-modal border border-stone-200 overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-6 py-5 border-b border-stone-100 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
-            <i data-lucide="clipboard-list" class="w-5 h-5"></i>
-          </div>
+          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center"><i data-lucide="clipboard-list" class="w-5 h-5"></i></div>
           <div>
             <h3 id="modal-pedido-title" class="font-display text-lg font-bold text-stone-900 tracking-tight">Novo Pedido</h3>
             <p class="text-xs text-stone-500">Registre os detalhes da costura</p>
           </div>
         </div>
-        <button onclick="closeModal('modal-pedido')" aria-label="Fechar" class="w-9 h-9 rounded-xl hover:bg-stone-100 text-stone-400 hover:text-stone-700 flex items-center justify-center transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button onclick="closeModal('modal-pedido')" aria-label="Fechar" class="w-9 h-9 rounded-xl hover:bg-stone-100 text-stone-400 hover:text-stone-700 flex items-center justify-center transition"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="form-pedido" onsubmit="salvarPedido(event)" class="p-6 space-y-4 overflow-y-auto">
         <input type="hidden" id="pedido-id">
@@ -677,16 +736,33 @@
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Status *</label>
-          <select id="pedido-status" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
+          <select id="pedido-status" required onchange="togglePagamentoSection()" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
             <option value="Pendente">Pendente</option>
             <option value="Em Andamento">Em Andamento</option>
             <option value="Concluído">Concluído</option>
           </select>
         </div>
+
+        <!-- Seção de pagamento -->
+        <div id="pedido-pagamento-section" class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" id="pedido-pago" onchange="toggleDataPagamento()" class="mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer">
+            <div>
+              <span class="text-sm font-semibold text-stone-800 block">Pagamento recebido</span>
+              <span id="pagamento-helper" class="text-xs text-stone-500 mt-0.5 block">Quando desmarcado, o valor vai para "A Receber".</span>
+            </div>
+          </label>
+          <div id="pedido-data-pagamento-wrapper" class="mt-3 hidden">
+            <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Data do pagamento</label>
+            <input id="pedido-data-pagamento" type="date" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
+          </div>
+        </div>
+
         <div>
           <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Observações</label>
           <textarea id="pedido-obs" rows="2" placeholder="Detalhes da peça, medidas, urgência..." class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 resize-none transition"></textarea>
         </div>
+
         <div class="flex items-center justify-end gap-2 border-t border-stone-100 -mx-6 px-6 pt-4 mt-6">
           <button type="button" onclick="closeModal('modal-pedido')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Cancelar</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white shadow-soft transition active:scale-[0.98]">Salvar pedido</button>
@@ -695,21 +771,18 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL MATERIAL ==================== -->
   <div id="modal-material" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="animate-modal-in bg-white rounded-2xl w-full max-w-lg shadow-modal border border-stone-200 overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-6 py-5 border-b border-stone-100 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-            <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-          </div>
+          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="shopping-cart" class="w-5 h-5"></i></div>
           <div>
             <h3 id="modal-material-title" class="font-display text-lg font-bold text-stone-900 tracking-tight">Novo Gasto</h3>
             <p class="text-xs text-stone-500">Registre a compra de material</p>
           </div>
         </div>
-        <button onclick="closeModal('modal-material')" aria-label="Fechar" class="w-9 h-9 rounded-xl hover:bg-stone-100 text-stone-400 hover:text-stone-700 flex items-center justify-center transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button onclick="closeModal('modal-material')" aria-label="Fechar" class="w-9 h-9 rounded-xl hover:bg-stone-100 text-stone-400 hover:text-stone-700 flex items-center justify-center transition"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="form-material" onsubmit="salvarMaterial(event)" class="p-6 space-y-4 overflow-y-auto">
         <input type="hidden" id="material-id">
@@ -721,12 +794,9 @@
           <div>
             <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Categoria *</label>
             <select id="material-categoria" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
-              <option value="Linhas">Linhas</option>
-              <option value="Agulhas">Agulhas</option>
-              <option value="Aviamentos">Aviamentos</option>
-              <option value="Tecidos">Tecidos</option>
-              <option value="Ferramentas">Ferramentas</option>
-              <option value="Embalagens">Embalagens</option>
+              <option value="Linhas">Linhas</option><option value="Agulhas">Agulhas</option>
+              <option value="Aviamentos">Aviamentos</option><option value="Tecidos">Tecidos</option>
+              <option value="Ferramentas">Ferramentas</option><option value="Embalagens">Embalagens</option>
               <option value="Outros">Outros</option>
             </select>
           </div>
@@ -743,10 +813,8 @@
           <div>
             <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Un.</label>
             <select id="material-unidade" class="w-full px-2.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
-              <option value="un">un</option>
-              <option value="rolo">rolo</option>
-              <option value="pacote">pacote</option>
-              <option value="metro">metro</option>
+              <option value="un">un</option><option value="rolo">rolo</option>
+              <option value="pacote">pacote</option><option value="metro">metro</option>
               <option value="caixa">caixa</option>
             </select>
           </div>
@@ -775,21 +843,18 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL SERVIÇO ==================== -->
   <div id="modal-servico" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="animate-modal-in bg-white rounded-2xl w-full max-w-md shadow-modal border border-stone-200 overflow-hidden">
       <div class="px-6 py-5 border-b border-stone-100 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
-            <i data-lucide="tags" class="w-5 h-5"></i>
-          </div>
+          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center"><i data-lucide="tags" class="w-5 h-5"></i></div>
           <div>
             <h3 id="modal-servico-title" class="font-display text-lg font-bold text-stone-900 tracking-tight">Novo Serviço</h3>
             <p class="text-xs text-stone-500">Tipo de costura e valor padrão</p>
           </div>
         </div>
-        <button onclick="closeModal('modal-servico')" aria-label="Fechar" class="w-9 h-9 rounded-xl hover:bg-stone-100 text-stone-400 hover:text-stone-700 flex items-center justify-center transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <button onclick="closeModal('modal-servico')" aria-label="Fechar" class="w-9 h-9 rounded-xl hover:bg-stone-100 text-stone-400 hover:text-stone-700 flex items-center justify-center transition"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="form-servico" onsubmit="salvarServico(event)" class="p-6 space-y-4">
         <input type="hidden" id="servico-id">
@@ -809,11 +874,10 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL CONFIRMAÇÃO ==================== -->
   <div id="modal-confirm" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="animate-modal-in bg-white rounded-2xl w-full max-w-sm shadow-modal border border-stone-200 p-6 text-center">
-      <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
-        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-      </div>
+      <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
       <h3 id="confirm-title" class="font-display font-bold text-stone-900 text-lg tracking-tight">Confirmar ação</h3>
       <p id="confirm-message" class="text-sm text-stone-500 mt-1.5 mb-6">Tem certeza que deseja continuar?</p>
       <div class="flex items-center gap-2.5">
@@ -823,14 +887,15 @@
     </div>
   </div>
 
+  <!-- ==================== TOAST ==================== -->
   <div id="toast" class="fixed top-5 right-5 z-[70] hidden items-center gap-2.5 bg-stone-900 text-white px-4 py-3 rounded-xl shadow-modal text-sm font-medium" role="status" aria-live="polite">
     <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
     <span id="toast-msg">Ação realizada!</span>
   </div>
 
-  <!-- ==================== SCRIPT PRINCIPAL (APP) ==================== -->
+  <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script>
-    // ==================== ESTADO & STORAGE ====================
+    // ==================== STORAGE ====================
     const STORAGE_KEY_SERVICOS = 'ateliepro_servicos_v1';
     const STORAGE_KEY_PEDIDOS = 'ateliepro_pedidos_v1';
     const STORAGE_KEY_MATERIAIS = 'ateliepro_materiais_v1';
@@ -853,12 +918,13 @@
     ];
 
     const DEFAULT_PEDIDOS = [
-      { id: 'ped-1', cliente: 'Ana Beatriz Silva', servicoNome: 'Ajuste de Vestido', valor: 50.00, dataSolicitacao: getHojeISO(-12), dataConclusao: getHojeISO(-9), status: 'Concluído', obs: 'Vestido longo azul marinho.' },
-      { id: 'ped-2', cliente: 'Carlos Eduardo', servicoNome: 'Barra de Calça Original', valor: 35.00, dataSolicitacao: getHojeISO(-10), dataConclusao: getHojeISO(-8), status: 'Concluído', obs: 'Calça jeans escura.' },
-      { id: 'ped-3', cliente: 'Mariana Costa', servicoNome: 'Colocação de Zíper Invisível', valor: 40.00, dataSolicitacao: getHojeISO(-7), dataConclusao: getHojeISO(-5), status: 'Concluído', obs: 'Zíper bege 40cm.' },
-      { id: 'ped-4', cliente: 'Fernanda Lima', servicoNome: 'Barra de Calça Simples', valor: 25.00, dataSolicitacao: getHojeISO(-4), dataConclusao: getHojeISO(-2), status: 'Concluído', obs: 'Calça social preta.' },
-      { id: 'ped-5', cliente: 'Juliana Mendes', servicoNome: 'Ajuste de Cintura', valor: 35.00, dataSolicitacao: getHojeISO(-3), dataConclusao: getHojeISO(1), status: 'Em Andamento', obs: 'Apertar 2cm na cintura.' },
-      { id: 'ped-6', cliente: 'Roberto Alves', servicoNome: 'Barra de Calça Simples', valor: 25.00, dataSolicitacao: getHojeISO(-2), dataConclusao: getHojeISO(2), status: 'Pendente', obs: 'Entregar sexta-feira.' },
+      { id: 'ped-1', cliente: 'Ana Beatriz Silva', servicoNome: 'Ajuste de Vestido', valor: 50.00, dataSolicitacao: getHojeISO(-12), dataConclusao: getHojeISO(-9), status: 'Concluído', obs: 'Vestido longo azul marinho.', pago: true, dataPagamento: getHojeISO(-9) },
+      { id: 'ped-2', cliente: 'Carlos Eduardo', servicoNome: 'Barra de Calça Original', valor: 35.00, dataSolicitacao: getHojeISO(-10), dataConclusao: getHojeISO(-8), status: 'Concluído', obs: 'Calça jeans escura.', pago: true, dataPagamento: getHojeISO(-8) },
+      { id: 'ped-3', cliente: 'Mariana Costa', servicoNome: 'Colocação de Zíper Invisível', valor: 40.00, dataSolicitacao: getHojeISO(-7), dataConclusao: getHojeISO(-5), status: 'Concluído', obs: 'Zíper bege 40cm.', pago: true, dataPagamento: getHojeISO(-5) },
+      { id: 'ped-4', cliente: 'Fernanda Lima', servicoNome: 'Barra de Calça Simples', valor: 25.00, dataSolicitacao: getHojeISO(-4), dataConclusao: getHojeISO(-2), status: 'Concluído', obs: 'Calça social preta — cliente retira sábado.', pago: false, dataPagamento: null },
+      { id: 'ped-5', cliente: 'Juliana Mendes', servicoNome: 'Ajuste de Cintura', valor: 35.00, dataSolicitacao: getHojeISO(-3), dataConclusao: getHojeISO(-1), status: 'Concluído', obs: 'Apertar 2cm na cintura — pagamento na retirada.', pago: false, dataPagamento: null },
+      { id: 'ped-6', cliente: 'Roberto Alves', servicoNome: 'Barra de Calça Simples', valor: 25.00, dataSolicitacao: getHojeISO(-2), dataConclusao: getHojeISO(2), status: 'Em Andamento', obs: 'Entregar sexta-feira.', pago: false, dataPagamento: null },
+      { id: 'ped-7', cliente: 'Patrícia Souza', servicoNome: 'Ajuste de Vestido', valor: 50.00, dataSolicitacao: getHojeISO(-1), dataConclusao: '', status: 'Pendente', obs: 'Aguardando tecido da cliente.', pago: false, dataPagamento: null },
     ];
 
     const DEFAULT_MATERIAIS = [
@@ -876,39 +942,53 @@
     let financeiroChartInstance = null;
     let confirmCallback = null;
 
+    // ==================== MIGRAÇÃO ====================
+    // Pedidos antigos (sem campo pago) → concluídos recebem pago=true (compat)
+    function migrateData() {
+      let changed = false;
+      pedidos.forEach(p => {
+        if (p.pago === undefined) {
+          p.pago = (p.status === 'Concluído');
+          changed = true;
+        }
+        if (p.dataPagamento === undefined) {
+          p.dataPagamento = p.pago && p.status === 'Concluído' ? (p.dataConclusao || getHojeISO()) : null;
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
     function loadData() {
       const savedServicos = localStorage.getItem(STORAGE_KEY_SERVICOS);
       const savedPedidos = localStorage.getItem(STORAGE_KEY_PEDIDOS);
       const savedMateriais = localStorage.getItem(STORAGE_KEY_MATERIAIS);
-
       const hadData = savedServicos !== null;
 
       servicos = savedServicos ? JSON.parse(savedServicos) : [...DEFAULT_SERVICOS];
       pedidos = savedPedidos ? JSON.parse(savedPedidos) : [...DEFAULT_PEDIDOS];
       materiais = savedMateriais ? JSON.parse(savedMateriais) : [...DEFAULT_MATERIAIS];
 
-      // Só persiste defaults se for primeira visita (não sobrescreve timestamp)
-      if (!hadData) {
+      const migrated = migrateData();
+
+      if (!hadData || migrated) {
         localStorage.setItem(STORAGE_KEY_SERVICOS, JSON.stringify(servicos));
         localStorage.setItem(STORAGE_KEY_PEDIDOS, JSON.stringify(pedidos));
         localStorage.setItem(STORAGE_KEY_MATERIAIS, JSON.stringify(materiais));
       }
     }
 
-    // Chamado por ações do usuário — atualiza localStorage + timestamp + dispara cloudSave
     function saveData() {
       localStorage.setItem(STORAGE_KEY_SERVICOS, JSON.stringify(servicos));
       localStorage.setItem(STORAGE_KEY_PEDIDOS, JSON.stringify(pedidos));
       localStorage.setItem(STORAGE_KEY_MATERIAIS, JSON.stringify(materiais));
       localStorage.setItem(STORAGE_KEY_LAST_LOCAL_CHANGE, Date.now().toString());
-
-      // Delega para a camada de nuvem (se módulo carregado)
       if (typeof window.__cloudSaveReal === 'function') {
         window.__cloudSaveReal({ servicos, pedidos, materiais });
       }
     }
 
-    // ==================== EXPOSIÇÃO PARA A CAMADA DE NUVEM ====================
+    // ==================== API PARA NUVEM ====================
     window.__getAppData = () => ({ servicos, pedidos, materiais });
 
     window.__applyCloudData = (data) => {
@@ -916,12 +996,17 @@
       pedidos = Array.isArray(data.pedidos) ? data.pedidos : [];
       materiais = Array.isArray(data.materiais) ? data.materiais : [];
 
-      // Persiste no localStorage como cache offline (NÃO atualiza lastLocalChange)
+      const migrated = migrateData();
+
       localStorage.setItem(STORAGE_KEY_SERVICOS, JSON.stringify(servicos));
       localStorage.setItem(STORAGE_KEY_PEDIDOS, JSON.stringify(pedidos));
       localStorage.setItem(STORAGE_KEY_MATERIAIS, JSON.stringify(materiais));
 
       renderAll();
+
+      if (migrated && typeof window.__persistLocalToCloud === 'function') {
+        window.__persistLocalToCloud();
+      }
     };
 
     window.__persistLocalToCloud = () => {
@@ -930,7 +1015,7 @@
       }
     };
 
-    // ==================== BADGE DE STATUS DA NUVEM ====================
+    // ==================== BADGE NUVEM ====================
     const CLOUD_STYLES = {
       error:   { dot: '#e11d48', bg: '#fff1f2', text: '#be123c', label: 'Erro',      pulse: false },
       offline: { dot: '#d97706', bg: '#fffbeb', text: '#b45309', label: 'Offline',   pulse: false },
@@ -941,16 +1026,13 @@
 
     function updateCloudBadges(detail) {
       const { ready, online, saving, error, uid } = detail || {};
-
       let state = 'local';
       if (error) state = 'error';
       else if (online === false) state = 'offline';
       else if (saving) state = 'saving';
       else if (ready && uid) state = 'synced';
-
       const style = CLOUD_STYLES[state];
 
-      // Desktop
       const dBox = document.getElementById('cloud-status-desktop');
       const dDot = document.getElementById('cloud-dot-desktop');
       const dLabel = document.getElementById('cloud-label-desktop');
@@ -963,7 +1045,6 @@
         dLabel.textContent = style.label;
       }
 
-      // Mobile (só bolinha)
       const mBox = document.getElementById('cloud-status-mobile');
       const mDot = document.getElementById('cloud-dot-mobile');
       if (mBox && mDot) {
@@ -977,16 +1058,14 @@
 
     window.addEventListener('cloud-status', (e) => updateCloudBadges(e.detail));
 
-    // ==================== SINCRONIZAÇÃO ENTRE ABAS (localStorage) ====================
     window.addEventListener('storage', (e) => {
       if (e.key === STORAGE_KEY_PEDIDOS || e.key === STORAGE_KEY_SERVICOS || e.key === STORAGE_KEY_MATERIAIS) {
-        // Outra aba alterou — recarrega estado sem re-disparar save
-        const savedServicos = localStorage.getItem(STORAGE_KEY_SERVICOS);
-        const savedPedidos = localStorage.getItem(STORAGE_KEY_PEDIDOS);
-        const savedMateriais = localStorage.getItem(STORAGE_KEY_MATERIAIS);
-        if (savedServicos) servicos = JSON.parse(savedServicos);
-        if (savedPedidos) pedidos = JSON.parse(savedPedidos);
-        if (savedMateriais) materiais = JSON.parse(savedMateriais);
+        const s = localStorage.getItem(STORAGE_KEY_SERVICOS);
+        const p = localStorage.getItem(STORAGE_KEY_PEDIDOS);
+        const m = localStorage.getItem(STORAGE_KEY_MATERIAIS);
+        if (s) servicos = JSON.parse(s);
+        if (p) pedidos = JSON.parse(p);
+        if (m) materiais = JSON.parse(m);
         renderAll();
       }
     });
@@ -1002,6 +1081,15 @@
       return `${d}/${m}/${y}`;
     }
 
+    function diasDesde(isoDate) {
+      if (!isoDate) return 0;
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const then = new Date(y, m - 1, d);
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return Math.max(0, Math.floor((now - then) / (1000 * 60 * 60 * 24)));
+    }
+
     function showToast(msg) {
       const toast = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
@@ -1014,28 +1102,41 @@
       }, 2800);
     }
 
+    // Badge de status (cicla por clique)
     function getStatusBadgeClass(status) {
       if (status === 'Concluído') return 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
       if (status === 'Em Andamento') return 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100';
       return 'bg-stone-100 text-stone-600 border-stone-200 hover:bg-stone-200';
     }
 
+    // Badge de pagamento (para pedidos Concluído)
+    function getPagamentoBadgeHTML(p) {
+      if (p.status !== 'Concluído') return '';
+      if (p.pago) {
+        return `<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full whitespace-nowrap">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Pago
+        </span>`;
+      }
+      return `<button onclick="confirmarRecebimentoPagamento('${p.id}')" class="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-700 bg-sky-50 border border-sky-200 hover:bg-sky-100 px-2 py-0.5 rounded-full transition whitespace-nowrap">
+        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></svg>
+        Marcar pago
+      </button>`;
+    }
+
     function getCategoriaBadgeClass(cat) {
       const map = {
-        'Linhas': 'bg-brand-50 text-brand-700',
-        'Agulhas': 'bg-sky-50 text-sky-700',
-        'Aviamentos': 'bg-amber-50 text-amber-700',
-        'Tecidos': 'bg-purple-50 text-purple-700',
-        'Ferramentas': 'bg-stone-100 text-stone-700',
-        'Embalagens': 'bg-emerald-50 text-emerald-700',
+        'Linhas': 'bg-brand-50 text-brand-700', 'Agulhas': 'bg-sky-50 text-sky-700',
+        'Aviamentos': 'bg-amber-50 text-amber-700', 'Tecidos': 'bg-purple-50 text-purple-700',
+        'Ferramentas': 'bg-stone-100 text-stone-700', 'Embalagens': 'bg-emerald-50 text-emerald-700',
       };
       return map[cat] || 'bg-stone-100 text-stone-600';
     }
 
     // ==================== NAVEGAÇÃO ====================
     const pageTitles = {
-      dashboard: 'Dashboard', pedidos: 'Pedidos & Costuras', materiais: 'Materiais',
-      relatorios: 'Relatórios', servicos: 'Tabela de Preços'
+      dashboard: 'Dashboard', pedidos: 'Pedidos & Costuras', receber: 'A Receber',
+      materiais: 'Materiais', relatorios: 'Relatórios', servicos: 'Tabela de Preços'
     };
 
     function navigate(page) {
@@ -1046,13 +1147,8 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.nav === page;
         btn.classList.toggle('is-active', active);
-        if (active) {
-          btn.classList.add('bg-brand-50', 'text-brand-700');
-          btn.classList.remove('text-stone-600', 'hover:bg-stone-50');
-        } else {
-          btn.classList.remove('bg-brand-50', 'text-brand-700');
-          btn.classList.add('text-stone-600', 'hover:bg-stone-50');
-        }
+        if (active) { btn.classList.add('bg-brand-50', 'text-brand-700'); btn.classList.remove('text-stone-600', 'hover:bg-stone-50'); }
+        else { btn.classList.remove('bg-brand-50', 'text-brand-700'); btn.classList.add('text-stone-600', 'hover:bg-stone-50'); }
       });
 
       document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
@@ -1066,11 +1162,12 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== RENDER GERAL ====================
+    // ==================== RENDER ====================
     function renderAll() {
       populateServicoSelects();
       renderDashboard();
       renderPedidos();
+      renderReceber();
       renderMateriais();
       renderRelatorios();
       renderServicos();
@@ -1095,23 +1192,38 @@
     // ==================== DASHBOARD ====================
     function renderDashboard() {
       const concluidos = pedidos.filter(p => p.status === 'Concluído');
-      const abertos = pedidos.filter(p => p.status !== 'Concluído');
+      const concluidosPagos = concluidos.filter(p => p.pago);
+      const concluidosNaoPagos = concluidos.filter(p => !p.pago);
+      const emAberto = pedidos.filter(p => p.status !== 'Concluído');
 
-      const totalCaixa = concluidos.reduce((s, p) => s + Number(p.valor), 0);
-      const totalReceber = abertos.reduce((s, p) => s + Number(p.valor), 0);
+      const totalCaixa = concluidosPagos.reduce((s, p) => s + Number(p.valor), 0);
+      const totalAReceber = concluidosNaoPagos.reduce((s, p) => s + Number(p.valor), 0);
       const totalGastos = materiais.reduce((s, m) => s + Number(m.total), 0);
       const lucroLiquido = totalCaixa - totalGastos;
 
       document.getElementById('stat-caixa').textContent = formatMoeda(totalCaixa);
+      document.getElementById('stat-receber-valor').textContent = formatMoeda(totalAReceber);
+      document.getElementById('stat-receber-count').textContent = `${concluidosNaoPagos.length} ${concluidosNaoPagos.length === 1 ? 'pedido' : 'pedidos'}`;
+      document.getElementById('stat-abertos').textContent = emAberto.length;
       document.getElementById('stat-gastos').textContent = formatMoeda(totalGastos);
-      document.getElementById('stat-gastos-qtd').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>${materiais.length} compra(s) registrada(s)`;
+      document.getElementById('stat-gastos-qtd').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>${materiais.length} ${materiais.length === 1 ? 'compra' : 'compras'}`;
 
       const lucroEl = document.getElementById('stat-lucro');
       lucroEl.textContent = formatMoeda(lucroLiquido);
-      lucroEl.className = `text-2xl font-bold tracking-tight tabular-nums ${lucroLiquido >= 0 ? 'text-brand-600' : 'text-rose-600'}`;
+      lucroEl.className = `text-xl font-bold tracking-tight tabular-nums ${lucroLiquido >= 0 ? 'text-brand-600' : 'text-rose-600'}`;
 
-      document.getElementById('stat-abertos').textContent = abertos.length;
-      document.getElementById('stat-receber').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${formatMoeda(totalReceber)} a receber`;
+      // Atualiza badge da sidebar
+      const badgeDesktop = document.getElementById('nav-receber-badge');
+      const badgeMobile = document.getElementById('nav-receber-badge-mobile');
+      const count = concluidosNaoPagos.length;
+      if (badgeDesktop) {
+        if (count > 0) { badgeDesktop.textContent = count; badgeDesktop.classList.remove('hidden'); }
+        else { badgeDesktop.classList.add('hidden'); }
+      }
+      if (badgeMobile) {
+        if (count > 0) { badgeMobile.textContent = count > 9 ? '9+' : count; badgeMobile.classList.remove('hidden'); }
+        else { badgeMobile.classList.add('hidden'); }
+      }
 
       const ultPedidos = [...pedidos].sort((a, b) => (b.dataSolicitacao || '').localeCompare(a.dataSolicitacao || '')).slice(0, 4);
       document.getElementById('dash-ultimos-pedidos').innerHTML = ultPedidos.length ? ultPedidos.map(p => `
@@ -1120,9 +1232,9 @@
             <p class="font-medium text-stone-800 truncate">${p.cliente}</p>
             <p class="text-xs text-stone-400 truncate mt-0.5">${p.servicoNome} · ${formatDataBR(p.dataSolicitacao)}</p>
           </div>
-          <div class="text-right shrink-0">
+          <div class="text-right shrink-0 flex flex-col items-end gap-1">
             <p class="font-semibold text-stone-900 tabular-nums">${formatMoeda(p.valor)}</p>
-            <span class="inline-flex mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadgeClass(p.status)}">${p.status}</span>
+            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadgeClass(p.status)}">${p.status}</span>
           </div>
         </div>
       `).join('') : `<p class="py-6 text-center text-stone-400 text-xs">Nenhum pedido cadastrado.</p>`;
@@ -1161,10 +1273,7 @@
         options: {
           responsive: true, maintainAspectRatio: false, cutout: '64%',
           plugins: {
-            legend: {
-              position: 'bottom',
-              labels: { boxWidth: 10, usePointStyle: true, pointStyle: 'circle', padding: 14, font: { family: 'Inter', size: 11, weight: '500' }, color: '#57534e' }
-            },
+            legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true, pointStyle: 'circle', padding: 14, font: { family: 'Inter', size: 11, weight: '500' }, color: '#57534e' } },
             tooltip: { backgroundColor: '#292524', padding: 10, titleFont: { family: 'Inter', size: 12, weight: '600' }, bodyFont: { family: 'Inter', size: 12 }, cornerRadius: 8, boxPadding: 4 }
           }
         }
@@ -1174,12 +1283,17 @@
     // ==================== PEDIDOS ====================
     function renderPedidos() {
       const busca = document.getElementById('filter-search').value.trim().toLowerCase();
-      const status = document.getElementById('filter-status').value;
+      const statusFilter = document.getElementById('filter-status').value;
       const servico = document.getElementById('filter-servico').value;
 
       const filtrados = pedidos
         .filter(p => !busca || p.cliente.toLowerCase().includes(busca) || p.servicoNome.toLowerCase().includes(busca))
-        .filter(p => status === 'Todos' || p.status === status)
+        .filter(p => {
+          if (statusFilter === 'Todos') return true;
+          if (statusFilter === 'A Receber') return p.status === 'Concluído' && !p.pago;
+          if (statusFilter === 'Pago') return p.status === 'Concluído' && p.pago;
+          return p.status === statusFilter;
+        })
         .filter(p => servico === 'Todos' || p.servicoNome === servico)
         .sort((a, b) => (b.dataSolicitacao || '').localeCompare(a.dataSolicitacao || ''));
 
@@ -1204,7 +1318,10 @@
           <td class="py-3.5 px-4 text-stone-500 text-xs tabular-nums">${formatDataBR(p.dataConclusao)}</td>
           <td class="py-3.5 px-4 text-right font-semibold text-stone-900 tabular-nums">${formatMoeda(p.valor)}</td>
           <td class="py-3.5 px-4 text-center">
-            <button onclick="alternarStatus('${p.id}')" title="Clique para alternar status" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${getStatusBadgeClass(p.status)}">${p.status}</button>
+            <div class="inline-flex flex-col items-center gap-1.5">
+              <button onclick="alternarStatus('${p.id}')" title="Clique para alternar status" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${getStatusBadgeClass(p.status)}">${p.status}</button>
+              ${getPagamentoBadgeHTML(p)}
+            </div>
           </td>
           <td class="py-3.5 px-5 text-right">
             <div class="inline-flex items-center gap-1">
@@ -1229,8 +1346,11 @@
             <span>Solic.: ${formatDataBR(p.dataSolicitacao)}</span>
             <span>Conc.: ${formatDataBR(p.dataConclusao)}</span>
           </div>
-          <div class="flex items-center justify-between">
-            <button onclick="alternarStatus('${p.id}')" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border transition ${getStatusBadgeClass(p.status)}">${p.status}</button>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="alternarStatus('${p.id}')" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border transition ${getStatusBadgeClass(p.status)}">${p.status}</button>
+              ${getPagamentoBadgeHTML(p)}
+            </div>
             <div class="flex items-center gap-1">
               <button onclick="openPedidoModal('${p.id}')" aria-label="Editar" class="p-2 text-stone-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
               <button onclick="confirmarExclusaoPedido('${p.id}')" aria-label="Excluir" class="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
@@ -1243,6 +1363,10 @@
     function openPedidoModal(id = null) {
       populateServicoSelects();
       document.getElementById('form-pedido').reset();
+      document.getElementById('pedido-pago').checked = false;
+      document.getElementById('pedido-data-pagamento-wrapper').classList.add('hidden');
+      document.getElementById('pedido-data-pagamento').value = '';
+
       if (id) {
         const p = pedidos.find(x => x.id === id);
         if (!p) return;
@@ -1255,6 +1379,11 @@
         document.getElementById('pedido-data-conclusao').value = p.dataConclusao || '';
         document.getElementById('pedido-status').value = p.status;
         document.getElementById('pedido-obs').value = p.obs || '';
+        document.getElementById('pedido-pago').checked = !!p.pago;
+        if (p.pago) {
+          document.getElementById('pedido-data-pagamento-wrapper').classList.remove('hidden');
+          document.getElementById('pedido-data-pagamento').value = p.dataPagamento || getHojeISO();
+        }
       } else {
         document.getElementById('modal-pedido-title').textContent = 'Novo Pedido';
         document.getElementById('pedido-id').value = '';
@@ -1262,6 +1391,7 @@
         document.getElementById('pedido-status').value = 'Pendente';
         preencherValorPadrao();
       }
+      togglePagamentoSection();
       openModal('modal-pedido');
     }
 
@@ -1273,9 +1403,44 @@
       }
     }
 
+    function togglePagamentoSection() {
+      const status = document.getElementById('pedido-status').value;
+      const section = document.getElementById('pedido-pagamento-section');
+      const helper = document.getElementById('pagamento-helper');
+      if (status === 'Concluído') {
+        section.classList.remove('opacity-50', 'pointer-events-none');
+        helper.textContent = 'Quando desmarcado, o valor vai para "A Receber".';
+      } else {
+        section.classList.add('opacity-50', 'pointer-events-none');
+        helper.textContent = 'Disponível apenas para pedidos concluídos.';
+        document.getElementById('pedido-pago').checked = false;
+        document.getElementById('pedido-data-pagamento-wrapper').classList.add('hidden');
+      }
+    }
+
+    function toggleDataPagamento() {
+      const checked = document.getElementById('pedido-pago').checked;
+      const wrapper = document.getElementById('pedido-data-pagamento-wrapper');
+      const input = document.getElementById('pedido-data-pagamento');
+      if (checked) {
+        wrapper.classList.remove('hidden');
+        if (!input.value) input.value = getHojeISO();
+      } else {
+        wrapper.classList.add('hidden');
+      }
+    }
+
     function salvarPedido(e) {
       e.preventDefault();
       const id = document.getElementById('pedido-id').value;
+      const status = document.getElementById('pedido-status').value;
+      const pagoChecked = document.getElementById('pedido-pago').checked;
+      const pago = status === 'Concluído' && pagoChecked;
+      let dataPagamento = null;
+      if (pago) {
+        dataPagamento = document.getElementById('pedido-data-pagamento').value || getHojeISO();
+      }
+
       const obj = {
         id: id || 'ped-' + Date.now(),
         cliente: document.getElementById('pedido-cliente').value.trim(),
@@ -1283,9 +1448,12 @@
         valor: parseFloat(document.getElementById('pedido-valor').value) || 0,
         dataSolicitacao: document.getElementById('pedido-data-solicitacao').value,
         dataConclusao: document.getElementById('pedido-data-conclusao').value,
-        status: document.getElementById('pedido-status').value,
+        status: status,
         obs: document.getElementById('pedido-obs').value.trim(),
+        pago: pago,
+        dataPagamento: dataPagamento,
       };
+
       if (id) {
         const idx = pedidos.findIndex(x => x.id === id);
         if (idx >= 0) pedidos[idx] = obj;
@@ -1304,10 +1472,124 @@
       if (!p) return;
       const ordem = ['Pendente', 'Em Andamento', 'Concluído'];
       p.status = ordem[(ordem.indexOf(p.status) + 1) % ordem.length];
-      if (p.status === 'Concluído' && !p.dataConclusao) p.dataConclusao = getHojeISO();
+
+      if (p.status === 'Concluído' && !p.dataConclusao) {
+        p.dataConclusao = getHojeISO();
+      }
+
+      // Se entrou em Concluído, mantém pago como estava (padrão false → A Receber)
+      if (p.status === 'Concluído' && p.pago === undefined) {
+        p.pago = false;
+      }
+
       saveData();
       renderAll();
-      showToast(`Status alterado para ${p.status}`);
+
+      if (p.status === 'Concluído' && !p.pago) {
+        showToast(`${p.status} · vai para "A Receber"`);
+      } else if (p.status === 'Concluído' && p.pago) {
+        showToast(`${p.status} · pago (no caixa)`);
+      } else {
+        showToast(`Status alterado para ${p.status}`);
+      }
+    }
+
+    // ==================== A RECEBER ====================
+    function renderReceber() {
+      const pendentes = pedidos
+        .filter(p => p.status === 'Concluído' && !p.pago)
+        .sort((a, b) => (a.dataConclusao || '').localeCompare(b.dataConclusao || '')); // mais antigos primeiro
+
+      const total = pendentes.reduce((s, p) => s + Number(p.valor), 0);
+
+      document.getElementById('receber-total').textContent = formatMoeda(total);
+      document.getElementById('receber-count').textContent = pendentes.length;
+
+      const maisAntigo = pendentes[0];
+      if (maisAntigo) {
+        const dias = diasDesde(maisAntigo.dataConclusao);
+        document.getElementById('receber-mais-antigo').textContent = dias === 0 ? 'Hoje' : `${dias} ${dias === 1 ? 'dia' : 'dias'}`;
+        document.getElementById('receber-mais-antigo-cliente').textContent = maisAntigo.cliente;
+      } else {
+        document.getElementById('receber-mais-antigo').textContent = '—';
+        document.getElementById('receber-mais-antigo-cliente').textContent = 'Nada pendente';
+      }
+
+      const tbody = document.getElementById('receber-tbody-desktop');
+      const cards = document.getElementById('receber-cards-mobile');
+      const empty = document.getElementById('receber-empty');
+
+      if (pendentes.length === 0) {
+        tbody.innerHTML = ''; cards.innerHTML = ''; empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = pendentes.map(p => {
+        const dias = diasDesde(p.dataConclusao);
+        const diasCor = dias >= 15 ? 'text-rose-600 bg-rose-50 border-rose-200' : dias >= 7 ? 'text-amber-600 bg-amber-50 border-amber-200' : 'text-stone-600 bg-stone-100 border-stone-200';
+        return `
+          <tr class="table-row-hover hover:bg-stone-50/60">
+            <td class="py-3.5 px-5">
+              <p class="font-semibold text-stone-800">${p.cliente}</p>
+              ${p.obs ? `<p class="text-xs text-stone-400 truncate max-w-[240px] mt-0.5" title="${p.obs}">${p.obs}</p>` : ''}
+            </td>
+            <td class="py-3.5 px-4 text-stone-700">${p.servicoNome}</td>
+            <td class="py-3.5 px-4 text-stone-500 text-xs tabular-nums">${formatDataBR(p.dataConclusao)}</td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border tabular-nums ${diasCor}">${dias === 0 ? 'Hoje' : `${dias}d`}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right font-bold text-sky-700 tabular-nums">${formatMoeda(p.valor)}</td>
+            <td class="py-3.5 px-5 text-right">
+              <button onclick="confirmarRecebimentoPagamento('${p.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-soft transition active:scale-[0.98]">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                Receber pagamento
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      cards.innerHTML = pendentes.map(p => {
+        const dias = diasDesde(p.dataConclusao);
+        const diasCor = dias >= 15 ? 'text-rose-700 bg-rose-50 border-rose-200' : dias >= 7 ? 'text-amber-700 bg-amber-50 border-amber-200' : 'text-stone-600 bg-stone-100 border-stone-200';
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-sky-200/70 shadow-card flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h4 class="font-semibold text-stone-900 truncate">${p.cliente}</h4>
+                <p class="text-xs font-medium text-brand-600 mt-1">${p.servicoNome}</p>
+              </div>
+              <span class="font-bold text-sky-700 text-base whitespace-nowrap tabular-nums">${formatMoeda(p.valor)}</span>
+            </div>
+            ${p.obs ? `<p class="text-xs text-stone-500 bg-stone-50 rounded-lg px-3 py-2">${p.obs}</p>` : ''}
+            <div class="flex items-center justify-between text-[11px] border-t border-stone-100 pt-2.5">
+              <span class="text-stone-400">Concluído: <span class="tabular-nums">${formatDataBR(p.dataConclusao)}</span></span>
+              <span class="px-2 py-0.5 rounded-full font-semibold border tabular-nums ${diasCor}">${dias === 0 ? 'Hoje' : `${dias}d`}</span>
+            </div>
+            <button onclick="confirmarRecebimentoPagamento('${p.id}')" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-soft transition active:scale-[0.98]">
+              <i data-lucide="check" class="w-4 h-4"></i>
+              Receber pagamento
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function confirmarRecebimentoPagamento(id) {
+      const p = pedidos.find(x => x.id === id);
+      if (!p) return;
+      abrirConfirmacao(
+        'Confirmar Recebimento',
+        `Receber ${formatMoeda(p.valor)} de ${p.cliente}? O valor será movido para o caixa.`,
+        () => {
+          p.pago = true;
+          p.dataPagamento = getHojeISO();
+          saveData();
+          renderAll();
+          showToast(`${formatMoeda(p.valor)} adicionado ao caixa!`);
+        }
+      );
     }
 
     function confirmarExclusaoPedido(id) {
@@ -1463,20 +1745,29 @@
 
     // ==================== RELATÓRIOS ====================
     function renderRelatorios() {
-      const receitas = pedidos.filter(p => p.status === 'Concluído').reduce((s, p) => s + Number(p.valor), 0);
+      const concluidos = pedidos.filter(p => p.status === 'Concluído');
+      const receitasPagas = concluidos.filter(p => p.pago).reduce((s, p) => s + Number(p.valor), 0);
+      const aReceber = concluidos.filter(p => !p.pago).reduce((s, p) => s + Number(p.valor), 0);
       const despesas = materiais.reduce((s, m) => s + Number(m.total), 0);
-      const lucro = receitas - despesas;
+      const lucro = receitasPagas - despesas;
 
       const ctxFin = document.getElementById('financeiroChart').getContext('2d');
       if (financeiroChartInstance) financeiroChartInstance.destroy();
       financeiroChartInstance = new Chart(ctxFin, {
         type: 'bar',
         data: {
-          labels: ['Receitas', 'Gastos', 'Lucro'],
+          labels: ['Caixa (Pago)', 'A Receber', 'Gastos', 'Lucro Líq.'],
           datasets: [{
-            label: 'R$', data: [receitas, despesas, lucro],
-            backgroundColor: ['#059669', '#e11d48', lucro >= 0 ? '#c96156' : '#9f1239'],
-            borderRadius: 10, barThickness: 48
+            label: 'R$',
+            data: [receitasPagas, aReceber, despesas, lucro],
+            backgroundColor: [
+              '#059669',   // Caixa: verde
+              '#0284c7',   // A receber: azul
+              '#e11d48',   // Gastos: rosa
+              lucro >= 0 ? '#c96156' : '#9f1239',  // Lucro: brand ou vermelho
+            ],
+            borderRadius: 10,
+            barThickness: 44
           }]
         },
         options: {
@@ -1487,27 +1778,31 @@
           },
           scales: {
             y: { beginAtZero: true, grid: { color: '#f5f5f4' }, ticks: { callback: v => 'R$ ' + v, color: '#78716c', font: { family: 'Inter', size: 11 } } },
-            x: { grid: { display: false }, ticks: { color: '#78716c', font: { family: 'Inter', size: 12, weight: '500' } } }
+            x: { grid: { display: false }, ticks: { color: '#78716c', font: { family: 'Inter', size: 11, weight: '500' } } }
           }
         }
       });
 
       const mapaSrv = {};
       pedidos.forEach(p => {
-        if (!mapaSrv[p.servicoNome]) mapaSrv[p.servicoNome] = { nome: p.servicoNome, qtd: 0, concluido: 0, total: 0 };
+        if (!mapaSrv[p.servicoNome]) mapaSrv[p.servicoNome] = { nome: p.servicoNome, qtd: 0, pago: 0, aReceber: 0, total: 0 };
         mapaSrv[p.servicoNome].qtd += 1;
         mapaSrv[p.servicoNome].total += Number(p.valor);
-        if (p.status === 'Concluído') mapaSrv[p.servicoNome].concluido += Number(p.valor);
+        if (p.status === 'Concluído') {
+          if (p.pago) mapaSrv[p.servicoNome].pago += Number(p.valor);
+          else mapaSrv[p.servicoNome].aReceber += Number(p.valor);
+        }
       });
       const listaSrv = Object.values(mapaSrv).sort((a, b) => b.total - a.total);
       document.getElementById('soma-servicos-tbody').innerHTML = listaSrv.length ? listaSrv.map(i => `
         <tr class="table-row-hover hover:bg-stone-50/60">
           <td class="py-2.5 pr-3 font-medium text-stone-700">${i.nome}</td>
           <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-600 tabular-nums">${i.qtd}x</span></td>
-          <td class="py-2.5 px-2 text-right text-emerald-600 font-medium tabular-nums">${formatMoeda(i.concluido)}</td>
+          <td class="py-2.5 px-2 text-right text-emerald-600 font-medium tabular-nums">${formatMoeda(i.pago)}</td>
+          <td class="py-2.5 px-2 text-right text-sky-600 font-medium tabular-nums">${formatMoeda(i.aReceber)}</td>
           <td class="py-2.5 pl-2 text-right font-semibold text-stone-900 tabular-nums">${formatMoeda(i.total)}</td>
         </tr>
-      `).join('') : `<tr><td colspan="4" class="py-8 text-center text-stone-400 text-sm">Sem pedidos cadastrados.</td></tr>`;
+      `).join('') : `<tr><td colspan="5" class="py-8 text-center text-stone-400 text-sm">Sem pedidos cadastrados.</td></tr>`;
 
       const topSrv = [...listaSrv].sort((a, b) => b.qtd - a.qtd).slice(0, 6);
       const ctxBar = document.getElementById('servicosBarChart').getContext('2d');
@@ -1610,11 +1905,19 @@
       });
     }
 
-    // ==================== EXPORT / BACKUP MANUAL ====================
+    // ==================== EXPORT / BACKUP ====================
     function exportCSV() {
-      const header = ['Tipo', 'Data', 'Descrição', 'Categoria/Serviço', 'Valor (R$)', 'Status/Qtd'];
-      const rowsPedidos = pedidos.map(p => ['Pedido', p.dataSolicitacao, `"${p.cliente}"`, `"${p.servicoNome}"`, p.valor.toFixed(2).replace('.', ','), p.status].join(';'));
-      const rowsMateriais = materiais.map(m => ['Gasto Material', m.data, `"${m.nome}"`, `"${m.categoria}"`, (-m.total).toFixed(2).replace('.', ','), `${m.qtd} ${m.unidade}`].join(';'));
+      const header = ['Tipo', 'Data', 'Descrição', 'Categoria/Serviço', 'Valor (R$)', 'Status', 'Pagamento', 'Data Pagamento'];
+      const rowsPedidos = pedidos.map(p => [
+        'Pedido', p.dataSolicitacao, `"${p.cliente}"`, `"${p.servicoNome}"`,
+        p.valor.toFixed(2).replace('.', ','), p.status,
+        p.status === 'Concluído' ? (p.pago ? 'Pago' : 'A receber') : '—',
+        p.dataPagamento || ''
+      ].join(';'));
+      const rowsMateriais = materiais.map(m => [
+        'Gasto Material', m.data, `"${m.nome}"`, `"${m.categoria}"`,
+        (-m.total).toFixed(2).replace('.', ','), `${m.qtd} ${m.unidade}`, '—', ''
+      ].join(';'));
       const csv = '\uFEFF' + [header.join(';'), ...rowsPedidos, ...rowsMateriais].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -1649,7 +1952,8 @@
             servicos = parsed.servicos;
             pedidos = parsed.pedidos;
             materiais = Array.isArray(parsed.materiais) ? parsed.materiais : [];
-            saveData(); // triggers cloud save + timestamp
+            migrateData();
+            saveData();
             renderAll();
             showToast('Backup restaurado!');
           } else {
@@ -1719,20 +2023,15 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
       navigate('dashboard');
-      // Estado inicial do badge
       updateCloudBadges({ ready: false, online: navigator.onLine, saving: false, error: null, uid: null });
     });
   </script>
 
-  <!-- ==================== SCRIPT DE NUVEM (Firebase) ==================== -->
+  <!-- ==================== SCRIPT NUVEM (Firebase) ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import {
-      getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-    import {
-      getAuth, signInAnonymously, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA82JdAU7RdXdlZErGUST5PQVXzd7z6k28",
@@ -1751,29 +2050,19 @@
     const db = getFirestore(app);
     const auth = getAuth(app);
 
-    // ---------- Estado global de sincronização ----------
-    const cloudState = {
-      ready: false,
-      online: navigator.onLine,
-      saving: false,
-      lastSync: null,
-      error: null,
-      uid: null,
-    };
+    const cloudState = { ready: false, online: navigator.onLine, saving: false, lastSync: null, error: null, uid: null };
 
     function emit(patch = {}) {
       Object.assign(cloudState, patch);
       window.dispatchEvent(new CustomEvent('cloud-status', { detail: { ...cloudState } }));
     }
 
-    // ---------- Variáveis de controle ----------
     let userDocRef = null;
     let saveTimer = null;
     let hasPendingCloudWrite = false;
     let unsubscribeSnapshot = null;
     let initialized = false;
 
-    // ---------- Save com debounce ----------
     function scheduleCloudSave(payload) {
       if (!userDocRef) return;
       hasPendingCloudWrite = true;
@@ -1786,7 +2075,7 @@
             pedidos: payload.pedidos || [],
             materiais: payload.materiais || [],
             updatedAt: serverTimestamp(),
-            schemaVersion: 1,
+            schemaVersion: 2,
           }, { merge: true });
           hasPendingCloudWrite = false;
           emit({ saving: false, lastSync: new Date(), error: null });
@@ -1797,19 +2086,12 @@
       }, SAVE_DEBOUNCE_MS);
     }
 
-    // Expõe a função real para o script principal
     window.__cloudSaveReal = scheduleCloudSave;
 
-    // ---------- Autenticação + carga inicial + listener ----------
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        // Primeiro acesso — cria usuário anônimo
-        try {
-          await signInAnonymously(auth);
-        } catch (err) {
-          console.error('[cloud] auth falhou:', err);
-          emit({ error: 'Autenticação indisponível' });
-        }
+        try { await signInAnonymously(auth); }
+        catch (err) { console.error('[cloud] auth falhou:', err); emit({ error: 'Autenticação indisponível' }); }
         return;
       }
 
@@ -1819,22 +2101,16 @@
       emit({ uid: user.uid });
       userDocRef = doc(db, 'users', user.uid, 'atelie', 'app');
 
-      // Carga inicial com resolução de conflito por timestamp
       try {
         const snap = await getDoc(userDocRef);
-
         if (snap.exists()) {
           const cloudData = snap.data();
           const localTs = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
           const cloudTs = cloudData.updatedAt?.toDate?.()?.getTime() || 0;
 
           if (localTs > cloudTs) {
-            // Edição local mais recente (ex.: feita offline) — envia para nuvem
-            if (typeof window.__getAppData === 'function') {
-              scheduleCloudSave(window.__getAppData());
-            }
+            if (typeof window.__getAppData === 'function') scheduleCloudSave(window.__getAppData());
           } else {
-            // Nuvem mais recente — aplica no app
             if (typeof window.__applyCloudData === 'function') {
               window.__applyCloudData({
                 servicos: cloudData.servicos || [],
@@ -1845,10 +2121,7 @@
             emit({ lastSync: cloudData.updatedAt?.toDate?.() || new Date() });
           }
         } else {
-          // Documento não existe — primeira vez na nuvem, envia dados locais
-          if (typeof window.__getAppData === 'function') {
-            scheduleCloudSave(window.__getAppData());
-          }
+          if (typeof window.__getAppData === 'function') scheduleCloudSave(window.__getAppData());
         }
         emit({ ready: true });
       } catch (err) {
@@ -1856,12 +2129,10 @@
         emit({ ready: true, error: 'Erro ao carregar (modo offline)' });
       }
 
-      // Listener em tempo real (sincroniza entre abas e dispositivos)
       if (unsubscribeSnapshot) unsubscribeSnapshot();
       unsubscribeSnapshot = onSnapshot(userDocRef, (snap) => {
         if (!snap.exists()) return;
-        if (snap.metadata.hasPendingWrites) return; // escrita local em voo — ignora
-
+        if (snap.metadata.hasPendingWrites) return;
         const data = snap.data();
         if (typeof window.__applyCloudData === 'function') {
           window.__applyCloudData({
@@ -1871,12 +2142,9 @@
           });
         }
         emit({ lastSync: data.updatedAt?.toDate?.() || new Date() });
-      }, (err) => {
-        console.error('[cloud] erro no listener:', err);
-      });
+      }, (err) => console.error('[cloud] erro no listener:', err));
     });
 
-    // ---------- Reconexão: retenta escrita pendente ----------
     window.addEventListener('online', () => {
       emit({ online: true });
       if (hasPendingCloudWrite && userDocRef && typeof window.__getAppData === 'function') {

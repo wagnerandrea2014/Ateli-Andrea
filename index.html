@@ -109,12 +109,37 @@
           <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em] mt-0.5">Gestão de Costura</p>
         </div>
       </div>
-      <div class="mt-4 flex items-center justify-between">
-        <span class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em]">Sincronização</span>
-        <div id="cloud-status-desktop" class="flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-semibold transition-colors" style="background-color: #f5f5f4; color: #57534e;" title="Status da nuvem">
-          <span id="cloud-dot-desktop" class="w-1.5 h-1.5 rounded-full" style="background-color: #a8a29e;"></span>
-          <span id="cloud-label-desktop">Local</span>
+
+      <!-- Painel Sincronização & Auto-Sync 20s -->
+      <div class="mt-4 p-2.5 rounded-xl bg-stone-50/80 border border-stone-200/60 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.12em]">Nuvem</span>
+          <div id="cloud-status-desktop" class="flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[10px] font-semibold transition-colors" style="background-color: #f5f5f4; color: #57534e;" title="Status da nuvem">
+            <span id="cloud-dot-desktop" class="w-1.5 h-1.5 rounded-full" style="background-color: #a8a29e;"></span>
+            <span id="cloud-label-desktop">Local</span>
+          </div>
         </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btn-sync-now-desktop" type="button" onclick="window.__handleSyncNowClick()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-semibold shadow-soft flex items-center justify-center gap-1.5 transition active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait" title="Salvar e enviar para a nuvem agora">
+            <svg data-role="idle-icon" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>
+            <svg data-role="spin-icon" class="w-3.5 h-3.5 shrink-0 animate-spin hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            <span data-role="btn-label">Enviar p/ nuvem</span>
+          </button>
+          <button id="btn-pull-now-desktop" type="button" onclick="window.__handlePullNowClick()" class="w-8 h-[30px] rounded-lg bg-white hover:bg-stone-100 text-stone-600 border border-stone-200 flex items-center justify-center transition active:scale-[0.98] shrink-0 disabled:opacity-60 disabled:cursor-wait" title="Baixar último salvamento da nuvem" aria-label="Baixar último salvamento da nuvem">
+            <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 border-t border-stone-200/60">
+          <label class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-stone-600 cursor-pointer select-none">
+            <input type="checkbox" id="toggle-autosync-desktop" checked onchange="window.__handleToggleAutoSync(this.checked)" class="w-3.5 h-3.5 accent-brand-600 cursor-pointer rounded">
+            <span>Auto-sync 20s</span>
+          </label>
+          <span id="sync-countdown-desktop" class="px-1.5 py-0.5 rounded bg-white border border-stone-200 text-[10px] font-bold text-stone-600 tabular-nums">20s</span>
+        </div>
+
+        <p id="last-sync-desktop" class="text-[10px] text-stone-400 truncate tabular-nums">Último: —</p>
       </div>
     </div>
 
@@ -161,24 +186,29 @@
 
   <!-- ==================== HEADER MOBILE ==================== -->
   <header class="no-print md:hidden sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-stone-200/70">
-    <div class="px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-soft">
+    <div class="px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-soft shrink-0">
           <i data-lucide="scissors" class="w-4 h-4"></i>
         </div>
-        <div class="leading-tight">
-          <h1 class="font-display font-bold text-base text-stone-900 tracking-tight">AteliêPro</h1>
-          <span id="mobile-page-title" class="text-[10px] font-semibold text-stone-400 uppercase tracking-wider">Dashboard</span>
+        <div class="leading-tight min-w-0">
+          <h1 class="font-display font-bold text-sm text-stone-900 tracking-tight truncate">AteliêPro</h1>
+          <span id="mobile-page-title" class="text-[9px] font-semibold text-stone-400 uppercase tracking-wider block truncate">Dashboard</span>
         </div>
       </div>
-      <div class="flex items-center gap-1.5">
-        <div id="cloud-status-mobile" class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors" style="background-color: #f5f5f4;" aria-label="Status da nuvem: Local" title="Local">
-          <span id="cloud-dot-mobile" class="w-2 h-2 rounded-full" style="background-color: #a8a29e;"></span>
-        </div>
-        <button onclick="openMaterialModal()" aria-label="Novo gasto" class="w-9 h-9 rounded-xl bg-stone-900 hover:bg-stone-800 text-white flex items-center justify-center shadow-soft active:scale-95 transition">
-          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="cloud-status-mobile" type="button" onclick="window.__handlePullNowClick()" class="h-8 px-2 rounded-lg flex items-center gap-1.5 transition-colors text-[10px] font-bold tabular-nums" style="background-color: #f5f5f4; color: #57534e;" aria-label="Status da nuvem: Local. Toque para baixar último salvamento" title="Toque para baixar último salvamento">
+          <span id="cloud-dot-mobile" class="w-2 h-2 rounded-full shrink-0" style="background-color: #a8a29e;"></span>
+          <span id="cloud-countdown-mobile">20s</span>
         </button>
-        <button onclick="openPedidoModal()" aria-label="Novo pedido" class="w-9 h-9 rounded-xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-soft active:scale-95 transition">
+        <button id="btn-sync-now-mobile" type="button" onclick="window.__handleSyncNowClick()" aria-label="Enviar para nuvem agora" title="Enviar para nuvem agora" class="w-8 h-8 rounded-xl bg-sky-600 hover:bg-sky-700 text-white flex items-center justify-center shadow-soft active:scale-95 transition disabled:opacity-60">
+          <svg data-role="idle-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>
+          <svg data-role="spin-icon" class="w-4 h-4 animate-spin hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        </button>
+        <button onclick="openMaterialModal()" aria-label="Novo gasto" class="w-8 h-8 rounded-xl bg-stone-900 hover:bg-stone-800 text-white flex items-center justify-center shadow-soft active:scale-95 transition">
+          <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+        </button>
+        <button onclick="openPedidoModal()" aria-label="Novo pedido" class="w-8 h-8 rounded-xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-soft active:scale-95 transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
         </button>
       </div>
@@ -222,7 +252,7 @@
           </p>
         </div>
 
-        <button onclick="navigate('receber')" class="text-left card-pattern bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card hover:shadow-elevated transition print-shadow-none relative group" title="Ver serviços aguardando pagamento">
+        <button onclick="navigate('receber')" class="text-left card-pattern bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card hover:shadow-card transition print-shadow-none relative group" title="Ver serviços aguardando pagamento">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[10px] font-semibold text-stone-500 uppercase tracking-[0.1em]">A Receber</span>
             <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:bg-sky-100 transition">
@@ -381,7 +411,7 @@
       </div>
     </section>
 
-    <!-- ==================== A RECEBER (NOVO) ==================== -->
+    <!-- ==================== A RECEBER ==================== -->
     <section id="page-receber" class="page-section hidden space-y-5 animate-fade-in">
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
@@ -391,7 +421,6 @@
         </div>
       </div>
 
-      <!-- Resumo -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="card-pattern bg-gradient-to-br from-sky-50 to-white rounded-2xl p-5 border border-sky-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-3">
@@ -427,7 +456,6 @@
         </div>
       </div>
 
-      <!-- Tabela Desktop -->
       <div class="hidden lg:block bg-white rounded-2xl border border-stone-200/70 shadow-card overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -619,10 +647,38 @@
         <div class="flex items-start gap-3 mb-5">
           <div class="w-10 h-10 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0"><i data-lucide="database" class="w-5 h-5"></i></div>
           <div>
-            <h3 class="font-display font-bold text-stone-900 text-lg tracking-tight">Backup manual (JSON)</h3>
-            <p class="text-xs text-stone-500 mt-0.5">Seus dados já são sincronizados na nuvem. Use para backups locais adicionais.</p>
+            <h3 class="font-display font-bold text-stone-900 text-lg tracking-tight">Nuvem & Backup manual</h3>
+            <p class="text-xs text-stone-500 mt-0.5">Auto-sync de 20s com download automático ao abrir o app, envio com 1 clique e backup JSON.</p>
           </div>
         </div>
+
+        <!-- Painel de controle da nuvem -->
+        <div class="bg-stone-50/80 border border-stone-200/70 rounded-xl p-4 mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="rel-sync-dot" class="w-2 h-2 rounded-full" style="background-color: #a8a29e;"></span>
+              <span id="rel-sync-label" class="text-sm font-semibold text-stone-800">Local</span>
+              <span id="sync-countdown-relatorios" class="px-2 py-0.5 rounded-md bg-white border border-stone-200 text-[11px] font-bold text-stone-600 tabular-nums">20s</span>
+            </div>
+            <p class="text-xs text-stone-500 tabular-nums">Último salvamento na nuvem: <strong id="last-sync-relatorios" class="text-stone-700 font-semibold">—</strong></p>
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer select-none pt-1">
+              <input type="checkbox" id="toggle-autosync-relatorios" checked onchange="window.__handleToggleAutoSync(this.checked)" class="w-4 h-4 accent-brand-600 cursor-pointer rounded">
+              <span>Salvamento automático a cada 20 segundos (Auto-sync)</span>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-sync-now-relatorios" type="button" onclick="window.__handleSyncNowClick()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait">
+              <svg data-role="idle-icon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>
+              <svg data-role="spin-icon" class="w-4 h-4 shrink-0 animate-spin hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+              <span data-role="btn-label">Enviar para nuvem</span>
+            </button>
+            <button id="btn-pull-now-relatorios" type="button" onclick="window.__handlePullNowClick()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait">
+              <i data-lucide="cloud-download" class="w-4 h-4"></i>
+              <span>Baixar último</span>
+            </button>
+          </div>
+        </div>
+
         <div class="flex flex-wrap gap-2.5">
           <button onclick="exportJSON()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-brand-50 hover:bg-brand-100 text-brand-700 rounded-xl text-sm font-medium transition active:scale-[0.98]">
             <i data-lucide="download" class="w-4 h-4"></i><span>Baixar backup (JSON)</span>
@@ -743,7 +799,6 @@
           </select>
         </div>
 
-        <!-- Seção de pagamento -->
         <div id="pedido-pagamento-section" class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100">
           <label class="flex items-start gap-3 cursor-pointer">
             <input type="checkbox" id="pedido-pago" onchange="toggleDataPagamento()" class="mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer">
@@ -888,8 +943,10 @@
   </div>
 
   <!-- ==================== TOAST ==================== -->
-  <div id="toast" class="fixed top-5 right-5 z-[70] hidden items-center gap-2.5 bg-stone-900 text-white px-4 py-3 rounded-xl shadow-modal text-sm font-medium" role="status" aria-live="polite">
-    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+  <div id="toast" class="fixed top-5 right-5 z-[70] hidden items-center gap-2.5 bg-stone-900 text-white px-4 py-3 rounded-xl shadow-modal text-sm font-medium max-w-[90vw]" role="status" aria-live="polite">
+    <span id="toast-icon" class="shrink-0 text-emerald-400">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+    </span>
     <span id="toast-msg">Ação realizada!</span>
   </div>
 
@@ -900,6 +957,9 @@
     const STORAGE_KEY_PEDIDOS = 'ateliepro_pedidos_v1';
     const STORAGE_KEY_MATERIAIS = 'ateliepro_materiais_v1';
     const STORAGE_KEY_LAST_LOCAL_CHANGE = 'ateliepro_lastLocalChange';
+    const STORAGE_KEY_DIRTY = 'ateliepro_dirty';
+    const STORAGE_KEY_AUTO_SYNC = 'ateliepro_autoSyncEnabled';
+    const STORAGE_KEY_LAST_CLOUD_SYNC = 'ateliepro_lastCloudSync';
 
     function getHojeISO(offsetDias = 0) {
       const d = new Date();
@@ -943,7 +1003,6 @@
     let confirmCallback = null;
 
     // ==================== MIGRAÇÃO ====================
-    // Pedidos antigos (sem campo pago) → concluídos recebem pago=true (compat)
     function migrateData() {
       let changed = false;
       pedidos.forEach(p => {
@@ -983,15 +1042,16 @@
       localStorage.setItem(STORAGE_KEY_PEDIDOS, JSON.stringify(pedidos));
       localStorage.setItem(STORAGE_KEY_MATERIAIS, JSON.stringify(materiais));
       localStorage.setItem(STORAGE_KEY_LAST_LOCAL_CHANGE, Date.now().toString());
-      if (typeof window.__cloudSaveReal === 'function') {
-        window.__cloudSaveReal({ servicos, pedidos, materiais });
+      localStorage.setItem(STORAGE_KEY_DIRTY, '1');
+      if (typeof window.__markLocalDirty === 'function') {
+        window.__markLocalDirty();
       }
     }
 
     // ==================== API PARA NUVEM ====================
     window.__getAppData = () => ({ servicos, pedidos, materiais });
 
-    window.__applyCloudData = (data) => {
+    window.__applyCloudData = (data, cloudTs) => {
       servicos = Array.isArray(data.servicos) ? data.servicos : [];
       pedidos = Array.isArray(data.pedidos) ? data.pedidos : [];
       materiais = Array.isArray(data.materiais) ? data.materiais : [];
@@ -1002,6 +1062,19 @@
       localStorage.setItem(STORAGE_KEY_PEDIDOS, JSON.stringify(pedidos));
       localStorage.setItem(STORAGE_KEY_MATERIAIS, JSON.stringify(materiais));
 
+      if (cloudTs && Number(cloudTs) > 0) {
+        localStorage.setItem(STORAGE_KEY_LAST_LOCAL_CHANGE, String(cloudTs));
+      }
+
+      if (migrated) {
+        localStorage.setItem(STORAGE_KEY_DIRTY, '1');
+        if (typeof window.__markLocalDirty === 'function') {
+          window.__markLocalDirty();
+        }
+      } else {
+        localStorage.setItem(STORAGE_KEY_DIRTY, '0');
+      }
+
       renderAll();
 
       if (migrated && typeof window.__persistLocalToCloud === 'function') {
@@ -1010,50 +1083,173 @@
     };
 
     window.__persistLocalToCloud = () => {
-      if (typeof window.__cloudSaveReal === 'function') {
-        window.__cloudSaveReal({ servicos, pedidos, materiais });
+      if (typeof window.__cloudSaveMigration === 'function') {
+        window.__cloudSaveMigration();
       }
     };
 
-    // ==================== BADGE NUVEM ====================
-    const CLOUD_STYLES = {
-      error:   { dot: '#e11d48', bg: '#fff1f2', text: '#be123c', label: 'Erro',      pulse: false },
-      offline: { dot: '#d97706', bg: '#fffbeb', text: '#b45309', label: 'Offline',   pulse: false },
-      saving:  { dot: '#0284c7', bg: '#f0f9ff', text: '#0369a1', label: 'Salvando…', pulse: true  },
-      synced:  { dot: '#059669', bg: '#ecfdf5', text: '#047857', label: 'Nuvem',     pulse: false },
-      local:   { dot: '#a8a29e', bg: '#f5f5f4', text: '#57534e', label: 'Local',     pulse: false },
+    // ==================== AÇÕES DE SINCRONIZAÇÃO (1 CLIQUE / TOGGLE) ====================
+    window.__handleSyncNowClick = () => {
+      if (typeof window.__cloudSyncNow === 'function') {
+        window.__cloudSyncNow();
+      } else {
+        showToast('Conectando ao Firebase...', 'info');
+      }
     };
 
+    window.__handlePullNowClick = () => {
+      if (typeof window.__cloudPullNow !== 'function') {
+        showToast('Conectando ao Firebase...', 'info');
+        return;
+      }
+      const hasUnsynced = localStorage.getItem(STORAGE_KEY_DIRTY) === '1';
+      if (hasUnsynced) {
+        abrirConfirmacao(
+          'Baixar da nuvem',
+          'Existem alterações locais ainda não enviadas. Baixar o último salvamento da nuvem vai substituí-las. Deseja continuar?',
+          () => window.__cloudPullNow()
+        );
+      } else {
+        window.__cloudPullNow();
+      }
+    };
+
+    window.__handleToggleAutoSync = (enabled) => {
+      const val = !!enabled;
+      localStorage.setItem(STORAGE_KEY_AUTO_SYNC, val ? '1' : '0');
+      const dToggle = document.getElementById('toggle-autosync-desktop');
+      const rToggle = document.getElementById('toggle-autosync-relatorios');
+      if (dToggle) dToggle.checked = val;
+      if (rToggle) rToggle.checked = val;
+      if (typeof window.__setAutoSyncEnabled === 'function') {
+        window.__setAutoSyncEnabled(val);
+      }
+      showToast(val ? 'Auto-sync 20s ativado.' : 'Auto-sync pausado (modo manual).', 'info');
+    };
+
+    // ==================== BADGE & STATUS DA NUVEM ====================
+    const CLOUD_STYLES = {
+      error:       { dot: '#e11d48', bg: '#fff1f2', text: '#be123c', label: 'Erro',       pulse: false },
+      offline:     { dot: '#d97706', bg: '#fffbeb', text: '#b45309', label: 'Offline',    pulse: false },
+      saving:      { dot: '#0284c7', bg: '#f0f9ff', text: '#0369a1', label: 'Salvando…',  pulse: true  },
+      downloading: { dot: '#0284c7', bg: '#f0f9ff', text: '#0369a1', label: 'Baixando…',  pulse: true  },
+      pending:     { dot: '#d97706', bg: '#fffbeb', text: '#b45309', label: 'Pendente',   pulse: true  },
+      synced:      { dot: '#059669', bg: '#ecfdf5', text: '#047857', label: 'Nuvem',      pulse: false },
+      local:       { dot: '#a8a29e', bg: '#f5f5f4', text: '#57534e', label: 'Local',      pulse: false },
+    };
+
+    function formatTimeBR(val) {
+      if (!val) return '—';
+      const d = val instanceof Date ? val : new Date(val);
+      if (isNaN(d.getTime())) return '—';
+      return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function formatDateTimeBR(val) {
+      if (!val) return '—';
+      const d = val instanceof Date ? val : new Date(val);
+      if (isNaN(d.getTime())) return '—';
+      const data = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+      const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      return `${data} ${hora}`;
+    }
+
+    function setSyncButtonBusy(btnId, busy, busyText, idleText) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.disabled = !!busy;
+      const idleIcon = btn.querySelector('[data-role="idle-icon"]');
+      const spinIcon = btn.querySelector('[data-role="spin-icon"]');
+      const label = btn.querySelector('[data-role="btn-label"]');
+      if (idleIcon) idleIcon.classList.toggle('hidden', !!busy);
+      if (spinIcon) spinIcon.classList.toggle('hidden', !busy);
+      if (label && idleText) label.textContent = busy ? busyText : idleText;
+    }
+
     function updateCloudBadges(detail) {
-      const { ready, online, saving, error, uid } = detail || {};
+      const {
+        ready, online, saving, downloading, dirty,
+        error, uid, autoSyncEnabled, countdown, lastSync
+      } = detail || {};
+
       let state = 'local';
       if (error) state = 'error';
       else if (online === false) state = 'offline';
       else if (saving) state = 'saving';
+      else if (downloading) state = 'downloading';
+      else if (dirty) state = 'pending';
       else if (ready && uid) state = 'synced';
       const style = CLOUD_STYLES[state];
 
+      const isBusy = !!(saving || downloading);
+      const isAuto = autoSyncEnabled !== false;
+      const cdText = isBusy ? '…' : (!online ? 'Off' : (isAuto ? `${typeof countdown === 'number' ? countdown : 20}s` : 'Manual'));
+
+      // Desktop sidebar badge
       const dBox = document.getElementById('cloud-status-desktop');
       const dDot = document.getElementById('cloud-dot-desktop');
       const dLabel = document.getElementById('cloud-label-desktop');
       if (dBox && dDot && dLabel) {
         dBox.style.backgroundColor = style.bg;
         dBox.style.color = style.text;
-        dBox.setAttribute('title', `Nuvem: ${style.label}`);
+        dBox.setAttribute('title', error ? `Erro: ${error}` : `Nuvem: ${style.label}`);
         dDot.style.backgroundColor = style.dot;
         dDot.style.animation = style.pulse ? 'cloud-pulse 1.5s ease-in-out infinite' : 'none';
         dLabel.textContent = style.label;
       }
 
+      // Mobile header status pill + countdown
       const mBox = document.getElementById('cloud-status-mobile');
       const mDot = document.getElementById('cloud-dot-mobile');
+      const mCd = document.getElementById('cloud-countdown-mobile');
       if (mBox && mDot) {
         mBox.style.backgroundColor = style.bg;
-        mBox.setAttribute('aria-label', `Status da nuvem: ${style.label}`);
-        mBox.setAttribute('title', style.label);
+        mBox.style.color = style.text;
+        mBox.setAttribute('aria-label', `Status da nuvem: ${style.label} (${cdText}). Toque para baixar último salvamento`);
+        mBox.setAttribute('title', `${style.label} · ${cdText} (toque para baixar)`);
         mDot.style.backgroundColor = style.dot;
         mDot.style.animation = style.pulse ? 'cloud-pulse 1.5s ease-in-out infinite' : 'none';
       }
+      if (mCd) mCd.textContent = isAuto ? (isBusy ? '…' : (!online ? 'Off' : `${typeof countdown === 'number' ? countdown : 20}s`)) : 'Man';
+
+      // Countdowns desktop e relatórios
+      const dCd = document.getElementById('sync-countdown-desktop');
+      const rCd = document.getElementById('sync-countdown-relatorios');
+      if (dCd) dCd.textContent = cdText;
+      if (rCd) rCd.textContent = cdText;
+
+      // Painel de Relatórios
+      const rDot = document.getElementById('rel-sync-dot');
+      const rLabel = document.getElementById('rel-sync-label');
+      if (rDot) {
+        rDot.style.backgroundColor = style.dot;
+        rDot.style.animation = style.pulse ? 'cloud-pulse 1.5s ease-in-out infinite' : 'none';
+      }
+      if (rLabel) {
+        rLabel.textContent = error ? `${style.label}: ${error}` : (dirty ? 'Alterações pendentes' : style.label);
+      }
+
+      // Último salvamento
+      const savedRef = lastSync || localStorage.getItem(STORAGE_KEY_LAST_CLOUD_SYNC);
+      const dLast = document.getElementById('last-sync-desktop');
+      const rLast = document.getElementById('last-sync-relatorios');
+      if (dLast) dLast.textContent = savedRef ? `Último: ${formatTimeBR(savedRef)}` : 'Último: —';
+      if (rLast) rLast.textContent = savedRef ? formatDateTimeBR(savedRef) : '—';
+
+      // Sincroniza checkboxes do auto-sync
+      const dToggle = document.getElementById('toggle-autosync-desktop');
+      const rToggle = document.getElementById('toggle-autosync-relatorios');
+      if (dToggle) dToggle.checked = isAuto;
+      if (rToggle) rToggle.checked = isAuto;
+
+      // Estado dos botões de envio / download
+      setSyncButtonBusy('btn-sync-now-desktop', isBusy, saving ? 'Enviando…' : 'Baixando…', 'Enviar p/ nuvem');
+      setSyncButtonBusy('btn-sync-now-mobile', isBusy);
+      setSyncButtonBusy('btn-sync-now-relatorios', isBusy, saving ? 'Enviando…' : 'Baixando…', 'Enviar para nuvem');
+      const dPull = document.getElementById('btn-pull-now-desktop');
+      const rPull = document.getElementById('btn-pull-now-relatorios');
+      if (dPull) dPull.disabled = isBusy;
+      if (rPull) rPull.disabled = isBusy;
     }
 
     window.addEventListener('cloud-status', (e) => updateCloudBadges(e.detail));
@@ -1067,6 +1263,15 @@
         if (p) pedidos = JSON.parse(p);
         if (m) materiais = JSON.parse(m);
         renderAll();
+      } else if (e.key === STORAGE_KEY_AUTO_SYNC) {
+        const val = e.newValue !== '0';
+        const dToggle = document.getElementById('toggle-autosync-desktop');
+        const rToggle = document.getElementById('toggle-autosync-relatorios');
+        if (dToggle) dToggle.checked = val;
+        if (rToggle) rToggle.checked = val;
+        if (typeof window.__setAutoSyncEnabled === 'function') {
+          window.__setAutoSyncEnabled(val);
+        }
       }
     });
 
@@ -1090,26 +1295,39 @@
       return Math.max(0, Math.floor((now - then) / (1000 * 60 * 60 * 24)));
     }
 
-    function showToast(msg) {
+    function showToast(msg, type = 'success') {
       const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
       document.getElementById('toast-msg').textContent = msg;
+      if (icon) {
+        if (type === 'error') {
+          icon.className = 'shrink-0 text-rose-400';
+          icon.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';
+        } else if (type === 'info') {
+          icon.className = 'shrink-0 text-sky-400';
+          icon.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+        } else {
+          icon.className = 'shrink-0 text-emerald-400';
+          icon.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+        }
+      }
       toast.classList.remove('hidden');
       toast.classList.add('flex');
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => {
         toast.classList.add('hidden');
         toast.classList.remove('flex');
-      }, 2800);
+      }, 3000);
     }
 
-    // Badge de status (cicla por clique)
+    window.__showToast = showToast;
+
     function getStatusBadgeClass(status) {
       if (status === 'Concluído') return 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
       if (status === 'Em Andamento') return 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100';
       return 'bg-stone-100 text-stone-600 border-stone-200 hover:bg-stone-200';
     }
 
-    // Badge de pagamento (para pedidos Concluído)
     function getPagamentoBadgeHTML(p) {
       if (p.status !== 'Concluído') return '';
       if (p.pago) {
@@ -1212,7 +1430,6 @@
       lucroEl.textContent = formatMoeda(lucroLiquido);
       lucroEl.className = `text-xl font-bold tracking-tight tabular-nums ${lucroLiquido >= 0 ? 'text-brand-600' : 'text-rose-600'}`;
 
-      // Atualiza badge da sidebar
       const badgeDesktop = document.getElementById('nav-receber-badge');
       const badgeMobile = document.getElementById('nav-receber-badge-mobile');
       const count = concluidosNaoPagos.length;
@@ -1477,7 +1694,6 @@
         p.dataConclusao = getHojeISO();
       }
 
-      // Se entrou em Concluído, mantém pago como estava (padrão false → A Receber)
       if (p.status === 'Concluído' && p.pago === undefined) {
         p.pago = false;
       }
@@ -1498,7 +1714,7 @@
     function renderReceber() {
       const pendentes = pedidos
         .filter(p => p.status === 'Concluído' && !p.pago)
-        .sort((a, b) => (a.dataConclusao || '').localeCompare(b.dataConclusao || '')); // mais antigos primeiro
+        .sort((a, b) => (a.dataConclusao || '').localeCompare(b.dataConclusao || ''));
 
       const total = pendentes.reduce((s, p) => s + Number(p.valor), 0);
 
@@ -1761,10 +1977,10 @@
             label: 'R$',
             data: [receitasPagas, aReceber, despesas, lucro],
             backgroundColor: [
-              '#059669',   // Caixa: verde
-              '#0284c7',   // A receber: azul
-              '#e11d48',   // Gastos: rosa
-              lucro >= 0 ? '#c96156' : '#9f1239',  // Lucro: brand ou vermelho
+              '#059669',
+              '#0284c7',
+              '#e11d48',
+              lucro >= 0 ? '#c96156' : '#9f1239',
             ],
             borderRadius: 10,
             barThickness: 44
@@ -1957,10 +2173,10 @@
             renderAll();
             showToast('Backup restaurado!');
           } else {
-            showToast('Arquivo JSON inválido.');
+            showToast('Arquivo JSON inválido.', 'error');
           }
         } catch {
-          showToast('Erro ao ler o arquivo.');
+          showToast('Erro ao ler o arquivo.', 'error');
         }
       };
       reader.readAsText(file);
@@ -2023,14 +2239,25 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
       navigate('dashboard');
-      updateCloudBadges({ ready: false, online: navigator.onLine, saving: false, error: null, uid: null });
+      updateCloudBadges({
+        ready: false,
+        online: navigator.onLine,
+        saving: false,
+        downloading: false,
+        dirty: localStorage.getItem(STORAGE_KEY_DIRTY) === '1',
+        autoSyncEnabled: localStorage.getItem(STORAGE_KEY_AUTO_SYNC) !== '0',
+        countdown: 20,
+        lastSync: localStorage.getItem(STORAGE_KEY_LAST_CLOUD_SYNC) || null,
+        error: null,
+        uid: null
+      });
     });
   </script>
 
-  <!-- ==================== SCRIPT NUVEM (Firebase) ==================== -->
+  <!-- ==================== SCRIPT NUVEM (Firebase + Auto-Sync 20s) ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, getDocFromServer, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -2044,54 +2271,341 @@
     };
 
     const LOCAL_TS_KEY = 'ateliepro_lastLocalChange';
-    const SAVE_DEBOUNCE_MS = 800;
+    const DIRTY_KEY = 'ateliepro_dirty';
+    const AUTO_SYNC_KEY = 'ateliepro_autoSyncEnabled';
+    const LAST_SYNC_KEY = 'ateliepro_lastCloudSync';
+    const AUTO_SYNC_INTERVAL_SEC = 20;
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
 
-    const cloudState = { ready: false, online: navigator.onLine, saving: false, lastSync: null, error: null, uid: null };
+    let autoSyncEnabled = localStorage.getItem(AUTO_SYNC_KEY) !== '0';
+    let isDirty = localStorage.getItem(DIRTY_KEY) === '1';
+    let localChangeSeq = isDirty ? 1 : 0;
+    let countdownSec = AUTO_SYNC_INTERVAL_SEC;
+    let userDocRef = null;
+    let inFlightWritePromise = null;
+    let isPulling = false;
+    let queuedWrite = false;
+    let queuedManualReason = null;
+    let unsubscribeSnapshot = null;
+    let autoSyncTicker = null;
+    let initialized = false;
+    let lastOwnWriteId = null;
+    let lastAppliedCloudTs = 0;
+
+    const savedLastSync = localStorage.getItem(LAST_SYNC_KEY);
+    const cloudState = {
+      ready: false,
+      online: navigator.onLine,
+      saving: false,
+      downloading: false,
+      dirty: isDirty,
+      autoSyncEnabled,
+      countdown: countdownSec,
+      lastSync: savedLastSync ? new Date(savedLastSync) : null,
+      error: null,
+      uid: null,
+    };
 
     function emit(patch = {}) {
       Object.assign(cloudState, patch);
       window.dispatchEvent(new CustomEvent('cloud-status', { detail: { ...cloudState } }));
     }
 
-    let userDocRef = null;
-    let saveTimer = null;
-    let hasPendingCloudWrite = false;
-    let unsubscribeSnapshot = null;
-    let initialized = false;
+    function notifyToast(msg, type = 'success') {
+      if (typeof window.__showToast === 'function') window.__showToast(msg, type);
+    }
 
-    function scheduleCloudSave(payload) {
-      if (!userDocRef) return;
-      hasPendingCloudWrite = true;
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(async () => {
+    function formatHoraCurta(d) {
+      if (!d || isNaN(d.getTime())) return '';
+      return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    // ==================== ENVIO PARA NUVEM ====================
+    async function uploadToCloudNow(reason = 'manual') {
+      const isManual = reason === 'manual';
+      if (!userDocRef) {
+        if (isManual) notifyToast('Aguardando conexão com o Firebase...', 'info');
+        return false;
+      }
+      if (!navigator.onLine) {
+        emit({ online: false });
+        if (isManual) notifyToast('Sem internet. Alterações salvas no aparelho.', 'error');
+        return false;
+      }
+      if (inFlightWritePromise) {
+        queuedWrite = true;
+        if (isManual) queuedManualReason = 'manual';
+        return inFlightWritePromise;
+      }
+
+      const writeRev = localChangeSeq;
+      const payload = typeof window.__getAppData === 'function'
+        ? window.__getAppData()
+        : { servicos: [], pedidos: [], materiais: [] };
+      const writeId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const nowMs = Date.now();
+
+      emit({ saving: true, error: null });
+
+      inFlightWritePromise = (async () => {
         try {
-          emit({ saving: true, error: null });
           await setDoc(userDocRef, {
             servicos: payload.servicos || [],
             pedidos: payload.pedidos || [],
             materiais: payload.materiais || [],
             updatedAt: serverTimestamp(),
+            clientUpdatedAt: nowMs,
+            clientWriteId: writeId,
+            lastSyncReason: reason,
             schemaVersion: 2,
           }, { merge: true });
-          hasPendingCloudWrite = false;
-          emit({ saving: false, lastSync: new Date(), error: null });
+
+          lastOwnWriteId = writeId;
+          const savedDate = new Date();
+          localStorage.setItem(LAST_SYNC_KEY, savedDate.toISOString());
+
+          if (localChangeSeq === writeRev) {
+            isDirty = false;
+            localStorage.setItem(DIRTY_KEY, '0');
+            localStorage.setItem(LOCAL_TS_KEY, String(nowMs));
+          } else {
+            isDirty = true;
+            localStorage.setItem(DIRTY_KEY, '1');
+          }
+
+          countdownSec = AUTO_SYNC_INTERVAL_SEC;
+          emit({
+            saving: false,
+            dirty: isDirty,
+            lastSync: savedDate,
+            countdown: countdownSec,
+            error: null,
+          });
+
+          if (isManual) {
+            notifyToast(`Enviado para a nuvem (${formatHoraCurta(savedDate)})!`, 'success');
+          }
+          return true;
         } catch (err) {
           console.error('[cloud] falha ao salvar:', err);
-          emit({ saving: false, error: err.message || 'Falha ao salvar' });
+          emit({
+            saving: false,
+            dirty: isDirty,
+            error: err?.message || 'Falha ao salvar',
+          });
+          if (isManual) {
+            notifyToast('Erro ao enviar para a nuvem. Dados salvos localmente.', 'error');
+          }
+          return false;
+        } finally {
+          inFlightWritePromise = null;
+          if (queuedWrite) {
+            const nextReason = queuedManualReason || 'auto-20s';
+            queuedWrite = false;
+            queuedManualReason = null;
+            uploadToCloudNow(nextReason);
+          }
         }
-      }, SAVE_DEBOUNCE_MS);
+      })();
+
+      return inFlightWritePromise;
     }
 
-    window.__cloudSaveReal = scheduleCloudSave;
+    // ==================== DOWNLOAD DO ÚLTIMO SALVAMENTO ====================
+    async function pullFromCloudNow(reason = 'manual', { silentIfUnchanged = false, isInitial = false } = {}) {
+      const isManual = reason === 'manual';
+      if (!userDocRef) {
+        if (isManual) notifyToast('Aguardando conexão com o Firebase...', 'info');
+        return false;
+      }
+      if (!navigator.onLine) {
+        emit({ online: false });
+        if (isManual) notifyToast('Sem internet para baixar da nuvem.', 'error');
+        return false;
+      }
+      if (isPulling) return false;
+      if (inFlightWritePromise) {
+        try { await inFlightWritePromise; } catch {}
+      }
 
+      isPulling = true;
+      if (isManual || isInitial) {
+        emit({ downloading: true, error: null });
+      }
+
+      try {
+        let snap;
+        try {
+          snap = await getDocFromServer(userDocRef);
+        } catch (serverErr) {
+          if (isInitial) {
+            snap = await getDoc(userDocRef);
+          } else {
+            throw serverErr;
+          }
+        }
+
+        if (!snap.exists()) {
+          if (isInitial) {
+            await uploadToCloudNow('init');
+          } else if (isManual) {
+            notifyToast('Nenhum backup na nuvem ainda. Enviando dados atuais...', 'info');
+            await uploadToCloudNow('manual');
+          }
+          return true;
+        }
+
+        const cloudData = snap.data();
+        const cloudTs = cloudData.updatedAt?.toDate?.()?.getTime() || Number(cloudData.clientUpdatedAt || 0);
+        const localDirty = isDirty || localStorage.getItem(DIRTY_KEY) === '1';
+        const localTs = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
+
+        if (isInitial) {
+          if (localDirty && localTs > cloudTs) {
+            isDirty = true;
+            emit({ downloading: false, dirty: true, ready: true });
+            await uploadToCloudNow('init-flush');
+            notifyToast('Alterações pendentes enviadas para a nuvem!', 'info');
+            return true;
+          }
+
+          if (typeof window.__applyCloudData === 'function') {
+            window.__applyCloudData({
+              servicos: cloudData.servicos || [],
+              pedidos: cloudData.pedidos || [],
+              materiais: cloudData.materiais || [],
+            }, cloudTs);
+          }
+          isDirty = false;
+          if (cloudTs) lastAppliedCloudTs = Math.max(lastAppliedCloudTs, cloudTs);
+          const syncedDate = cloudTs ? new Date(cloudTs) : new Date();
+          localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
+          countdownSec = AUTO_SYNC_INTERVAL_SEC;
+          emit({
+            downloading: false,
+            dirty: false,
+            lastSync: syncedDate,
+            countdown: countdownSec,
+            ready: true,
+            error: null,
+          });
+          notifyToast(`Último salvamento baixado (${formatHoraCurta(syncedDate)})!`, 'success');
+          return true;
+        }
+
+        if (isManual) {
+          if (typeof window.__applyCloudData === 'function') {
+            window.__applyCloudData({
+              servicos: cloudData.servicos || [],
+              pedidos: cloudData.pedidos || [],
+              materiais: cloudData.materiais || [],
+            }, cloudTs);
+          }
+          isDirty = false;
+          if (cloudTs) lastAppliedCloudTs = Math.max(lastAppliedCloudTs, cloudTs);
+          const syncedDate = cloudTs ? new Date(cloudTs) : new Date();
+          localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
+          countdownSec = AUTO_SYNC_INTERVAL_SEC;
+          emit({
+            downloading: false,
+            dirty: false,
+            lastSync: syncedDate,
+            countdown: countdownSec,
+            error: null,
+          });
+          notifyToast(`Último salvamento baixado (${formatHoraCurta(syncedDate)})!`, 'success');
+          return true;
+        }
+
+        // Checagem silenciosa do ciclo de 20s quando não há alterações locais pendentes
+        if (!localDirty && cloudTs > lastAppliedCloudTs && cloudData.clientWriteId !== lastOwnWriteId) {
+          if (typeof window.__applyCloudData === 'function') {
+            window.__applyCloudData({
+              servicos: cloudData.servicos || [],
+              pedidos: cloudData.pedidos || [],
+              materiais: cloudData.materiais || [],
+            }, cloudTs);
+          }
+          lastAppliedCloudTs = cloudTs;
+          const syncedDate = new Date(cloudTs);
+          localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
+          emit({ dirty: false, lastSync: syncedDate, error: null });
+          if (!silentIfUnchanged) {
+            notifyToast(`Atualizado da nuvem (${formatHoraCurta(syncedDate)})!`, 'info');
+          }
+        } else if (!localDirty && !cloudState.lastSync && cloudTs) {
+          const syncedDate = new Date(cloudTs);
+          localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
+          emit({ lastSync: syncedDate, error: null });
+        }
+
+        return true;
+      } catch (err) {
+        console.error('[cloud] falha ao baixar:', err);
+        emit({
+          downloading: false,
+          ready: true,
+          error: isInitial ? 'Erro ao carregar (modo offline)' : (err?.message || 'Erro ao baixar'),
+        });
+        if (isManual) notifyToast('Erro ao baixar da nuvem.', 'error');
+        return false;
+      } finally {
+        isPulling = false;
+        if (cloudState.downloading) emit({ downloading: false });
+      }
+    }
+
+    // ==================== CICLO AUTO-SYNC 20s ====================
+    function startAutoSyncTicker() {
+      if (autoSyncTicker) clearInterval(autoSyncTicker);
+      autoSyncTicker = setInterval(() => {
+        if (!autoSyncEnabled || !navigator.onLine || !userDocRef) return;
+        if (cloudState.saving || cloudState.downloading) return;
+
+        countdownSec -= 1;
+        if (countdownSec <= 0) {
+          countdownSec = AUTO_SYNC_INTERVAL_SEC;
+          emit({ countdown: countdownSec });
+          if (isDirty) {
+            uploadToCloudNow('auto-20s');
+          } else {
+            pullFromCloudNow('auto-check', { silentIfUnchanged: true });
+          }
+        } else {
+          emit({ countdown: countdownSec });
+        }
+      }, 1000);
+    }
+
+    // ==================== PONTE GLOBAL ====================
+    window.__markLocalDirty = () => {
+      localChangeSeq += 1;
+      isDirty = true;
+      emit({ dirty: true, error: null });
+    };
+
+    window.__cloudSyncNow = () => uploadToCloudNow('manual');
+    window.__cloudPullNow = () => pullFromCloudNow('manual');
+    window.__cloudSaveMigration = () => {
+      if (isDirty) uploadToCloudNow('migration');
+    };
+    window.__setAutoSyncEnabled = (enabled) => {
+      autoSyncEnabled = !!enabled;
+      countdownSec = AUTO_SYNC_INTERVAL_SEC;
+      emit({ autoSyncEnabled, countdown: countdownSec });
+    };
+
+    // ==================== INICIALIZAÇÃO FIREBASE ====================
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
         try { await signInAnonymously(auth); }
-        catch (err) { console.error('[cloud] auth falhou:', err); emit({ error: 'Autenticação indisponível' }); }
+        catch (err) {
+          console.error('[cloud] auth falhou:', err);
+          emit({ error: 'Autenticação indisponível' });
+        }
         return;
       }
 
@@ -2101,58 +2615,64 @@
       emit({ uid: user.uid });
       userDocRef = doc(db, 'users', user.uid, 'atelie', 'app');
 
-      try {
-        const snap = await getDoc(userDocRef);
-        if (snap.exists()) {
-          const cloudData = snap.data();
-          const localTs = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
-          const cloudTs = cloudData.updatedAt?.toDate?.()?.getTime() || 0;
+      // Ao entrar novamente no app, baixa automaticamente o último salvamento do servidor
+      await pullFromCloudNow('initial', { isInitial: true });
+      emit({ ready: true });
 
-          if (localTs > cloudTs) {
-            if (typeof window.__getAppData === 'function') scheduleCloudSave(window.__getAppData());
-          } else {
-            if (typeof window.__applyCloudData === 'function') {
-              window.__applyCloudData({
-                servicos: cloudData.servicos || [],
-                pedidos: cloudData.pedidos || [],
-                materiais: cloudData.materiais || [],
-              });
-            }
-            emit({ lastSync: cloudData.updatedAt?.toDate?.() || new Date() });
-          }
-        } else {
-          if (typeof window.__getAppData === 'function') scheduleCloudSave(window.__getAppData());
-        }
-        emit({ ready: true });
-      } catch (err) {
-        console.error('[cloud] carga inicial falhou:', err);
-        emit({ ready: true, error: 'Erro ao carregar (modo offline)' });
-      }
+      startAutoSyncTicker();
 
       if (unsubscribeSnapshot) unsubscribeSnapshot();
       unsubscribeSnapshot = onSnapshot(userDocRef, (snap) => {
         if (!snap.exists()) return;
         if (snap.metadata.hasPendingWrites) return;
+        if (isDirty || inFlightWritePromise || isPulling) return;
+
         const data = snap.data();
+        if (data.clientWriteId && data.clientWriteId === lastOwnWriteId) return;
+        const cloudTs = data.updatedAt?.toDate?.()?.getTime() || Number(data.clientUpdatedAt || 0);
+        if (cloudTs && cloudTs <= lastAppliedCloudTs) return;
+
         if (typeof window.__applyCloudData === 'function') {
           window.__applyCloudData({
             servicos: data.servicos || [],
             pedidos: data.pedidos || [],
             materiais: data.materiais || [],
-          });
+          }, cloudTs);
         }
-        emit({ lastSync: data.updatedAt?.toDate?.() || new Date() });
+        if (cloudTs) lastAppliedCloudTs = cloudTs;
+        const syncedDate = cloudTs ? new Date(cloudTs) : new Date();
+        localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
+        emit({ dirty: false, lastSync: syncedDate, error: null });
       }, (err) => console.error('[cloud] erro no listener:', err));
     });
 
+    // ==================== EVENTOS DE REDE E VISIBILIDADE ====================
     window.addEventListener('online', () => {
       emit({ online: true });
-      if (hasPendingCloudWrite && userDocRef && typeof window.__getAppData === 'function') {
-        scheduleCloudSave(window.__getAppData());
+      if (!userDocRef) return;
+      if (isDirty) {
+        uploadToCloudNow('online-flush');
+      } else {
+        pullFromCloudNow('auto-check', { silentIfUnchanged: true });
       }
     });
 
     window.addEventListener('offline', () => emit({ online: false }));
+
+    document.addEventListener('visibilitychange', () => {
+      if (!userDocRef || !navigator.onLine) return;
+      if (document.visibilityState === 'hidden' && isDirty) {
+        uploadToCloudNow('exit');
+      } else if (document.visibilityState === 'visible' && !isDirty) {
+        pullFromCloudNow('auto-check', { silentIfUnchanged: true });
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (isDirty && navigator.onLine && userDocRef) {
+        uploadToCloudNow('exit');
+      }
+    });
   </script>
 
 </body>

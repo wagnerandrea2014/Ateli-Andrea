@@ -206,7 +206,7 @@
         </div>
       </div>
 
-      <!-- 5 KPIs -->
+      <!-- 5 KPIs: Caixa, A Receber, Em Aberto, Gastos, Lucro -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
 
         <div class="card-pattern bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card print-shadow-none">
@@ -381,7 +381,7 @@
       </div>
     </section>
 
-    <!-- ==================== A RECEBER ==================== -->
+    <!-- ==================== A RECEBER (NOVO) ==================== -->
     <section id="page-receber" class="page-section hidden space-y-5 animate-fade-in">
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
@@ -391,6 +391,7 @@
         </div>
       </div>
 
+      <!-- Resumo -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="card-pattern bg-gradient-to-br from-sky-50 to-white rounded-2xl p-5 border border-sky-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-3">
@@ -426,6 +427,7 @@
         </div>
       </div>
 
+      <!-- Tabela Desktop -->
       <div class="hidden lg:block bg-white rounded-2xl border border-stone-200/70 shadow-card overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -668,7 +670,7 @@
 
   </main>
 
-  <!-- ==================== NAV MOBILE ==================== -->
+  <!-- ==================== NAV MOBILE (6 itens) ==================== -->
   <nav class="no-print md:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-stone-200/70 z-30 px-1 pb-[env(safe-area-inset-bottom)]" aria-label="Navegação inferior">
     <div class="flex items-center justify-around py-2">
       <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn-mobile nav-mobile-item flex-1 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-xl text-[9px] font-semibold transition">
@@ -741,6 +743,7 @@
           </select>
         </div>
 
+        <!-- Seção de pagamento -->
         <div id="pedido-pagamento-section" class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100">
           <label class="flex items-start gap-3 cursor-pointer">
             <input type="checkbox" id="pedido-pago" onchange="toggleDataPagamento()" class="mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer">
@@ -898,188 +901,6 @@
     const STORAGE_KEY_MATERIAIS = 'ateliepro_materiais_v1';
     const STORAGE_KEY_LAST_LOCAL_CHANGE = 'ateliepro_lastLocalChange';
 
-    // ==================== AUTO SYNC — ESTADO ====================
-    const AUTO_SYNC_INTERVAL_MS = 20000; // 20 segundos
-    const STORAGE_KEY_DIRTY = 'ateliepro_dirty_v1';
-    const STORAGE_KEY_LAST_SYNC = 'ateliepro_lastSync_v1';
-
-    let autoSyncTimer = null;
-    let isSyncing = false;   // evita envios simultâneos
-    let isDirty = false;     // há alterações locais não enviadas
-    let lastSyncAt = null;   // timestamp da última sincronização bem-sucedida
-
-    // ==================== AUTO SYNC — PERSISTÊNCIA DE ESTADO ====================
-    function loadSyncState() {
-      try {
-        isDirty = localStorage.getItem(STORAGE_KEY_DIRTY) === '1';
-        const ts = localStorage.getItem(STORAGE_KEY_LAST_SYNC);
-        lastSyncAt = ts ? Number(ts) : null;
-      } catch (_) {
-        isDirty = false;
-        lastSyncAt = null;
-      }
-    }
-
-    function persistSyncState() {
-      try {
-        localStorage.setItem(STORAGE_KEY_DIRTY, isDirty ? '1' : '0');
-        if (lastSyncAt) localStorage.setItem(STORAGE_KEY_LAST_SYNC, String(lastSyncAt));
-      } catch (_) {}
-    }
-
-    function markDirty() {
-      isDirty = true;
-      persistSyncState();
-    }
-
-    function markClean() {
-      isDirty = false;
-      lastSyncAt = Date.now();
-      persistSyncState();
-    }
-
-    // ==================== AUTO SYNC — NÚCLEO ====================
-    function canSyncNow() {
-      return (
-        typeof window.__cloudSaveReal === 'function' &&
-        !isSyncing &&
-        Array.isArray(servicos) &&
-        (isDirty || !lastSyncAt)
-      );
-    }
-
-    async function runAutoSync(reason = 'timer') {
-      if (!canSyncNow()) return { skipped: true, reason };
-
-      isSyncing = true;
-
-      try {
-        // Snapshot ANTES do envio — para comparar se mudou durante o envio
-        const payload = { servicos, pedidos, materiais };
-        const snapshot = JSON.stringify(payload);
-
-        window.dispatchEvent(new CustomEvent('cloud-status', {
-          detail: { ready: true, saving: true, online: navigator.onLine }
-        }));
-
-        const result = window.__cloudSaveReal(payload);
-        if (result && typeof result.then === 'function') {
-          await result;
-        }
-
-        // Só marca limpo se os dados atuais ainda são iguais ao que foi enviado
-        const current = JSON.stringify({ servicos, pedidos, materiais });
-        if (snapshot === current) {
-          markClean();
-        } else {
-          console.debug('[AutoSync] Alteração concorrente detectada; mantendo pendente.');
-        }
-
-        window.dispatchEvent(new CustomEvent('cloud-status', {
-          detail: { ready: true, saving: false, online: navigator.onLine }
-        }));
-
-        console.debug(`[AutoSync] Sincronizado (${reason})`);
-        return { ok: true };
-
-      } catch (err) {
-        console.error('[AutoSync] Falha:', err);
-        isDirty = true;
-        persistSyncState();
-
-        window.dispatchEvent(new CustomEvent('cloud-status', {
-          detail: { ready: true, saving: false, error: true, online: navigator.onLine }
-        }));
-
-        return { ok: false, error: err };
-
-      } finally {
-        isSyncing = false;
-      }
-    }
-
-    // ==================== AUTO SYNC — TIMER ====================
-    function startAutoSyncTimer() {
-      stopAutoSyncTimer();
-      autoSyncTimer = setInterval(() => {
-        runAutoSync('timer');
-      }, AUTO_SYNC_INTERVAL_MS);
-    }
-
-    function stopAutoSyncTimer() {
-      if (autoSyncTimer) {
-        clearInterval(autoSyncTimer);
-        autoSyncTimer = null;
-      }
-    }
-
-    // ==================== AUTO SYNC — SYNC AO ENTRAR ====================
-    function syncOnEnter() {
-      // 1) Sincroniza dados locais pendentes
-      if (isDirty) {
-        runAutoSync('enter-dirty');
-      }
-
-      // 2) Solicita ao módulo de nuvem a última sincronização (pull)
-      window.dispatchEvent(new CustomEvent('cloud-request-sync', {
-        detail: { reason: 'enter', dirty: isDirty }
-      }));
-
-      // 3) Se nunca sincronizou, força envio inicial
-      if (!lastSyncAt && typeof window.__cloudSaveReal === 'function') {
-        runAutoSync('first-run');
-      }
-    }
-
-    function handleVisibilityChange() {
-      if (document.visibilityState === 'visible') {
-        syncOnEnter();
-      }
-    }
-
-    function handleOnline() {
-      if (isDirty) runAutoSync('online');
-    }
-
-    // ==================== AUTO SYNC — INICIALIZAÇÃO ====================
-    function initAutoSync() {
-      loadSyncState();
-      startAutoSyncTimer();
-
-      // Sync ao entrar
-      syncOnEnter();
-
-      // Ao voltar para a aba
-      document.addEventListener('visibilitychange', handleVisibilityChange);
-
-      // Ao recuperar rede
-      window.addEventListener('online', handleOnline);
-
-      // Ao receber dados da nuvem, considera limpo
-      window.addEventListener('cloud-data-applied', () => {
-        markClean();
-      });
-
-      // Limpa timer ao sair (best-effort)
-      window.addEventListener('beforeunload', () => {
-        stopAutoSyncTimer();
-        if (isDirty && typeof window.__cloudSaveReal === 'function') {
-          try { window.__cloudSaveReal({ servicos, pedidos, materiais }); } catch (_) {}
-        }
-      });
-    }
-
-    // API de diagnóstico
-    window.__autoSync = {
-      run: (reason) => runAutoSync(reason || 'manual'),
-      start: startAutoSyncTimer,
-      stop: stopAutoSyncTimer,
-      isDirty: () => isDirty,
-      lastSyncAt: () => lastSyncAt,
-      trigger: () => { markDirty(); return runAutoSync('manual-dirty'); },
-    };
-
-    // ==================== DADOS: HELPERS ====================
     function getHojeISO(offsetDias = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDias);
@@ -1122,6 +943,7 @@
     let confirmCallback = null;
 
     // ==================== MIGRAÇÃO ====================
+    // Pedidos antigos (sem campo pago) → concluídos recebem pago=true (compat)
     function migrateData() {
       let changed = false;
       pedidos.forEach(p => {
@@ -1161,13 +983,8 @@
       localStorage.setItem(STORAGE_KEY_PEDIDOS, JSON.stringify(pedidos));
       localStorage.setItem(STORAGE_KEY_MATERIAIS, JSON.stringify(materiais));
       localStorage.setItem(STORAGE_KEY_LAST_LOCAL_CHANGE, Date.now().toString());
-
-      // Marca alteração pendente para o auto sync
-      markDirty();
-
-      // Envio imediato (best-effort) — usa runAutoSync para evitar concorrência
-      if (!isSyncing && typeof window.__cloudSaveReal === 'function') {
-        runAutoSync('save-data');
+      if (typeof window.__cloudSaveReal === 'function') {
+        window.__cloudSaveReal({ servicos, pedidos, materiais });
       }
     }
 
@@ -1186,9 +1003,6 @@
       localStorage.setItem(STORAGE_KEY_MATERIAIS, JSON.stringify(materiais));
 
       renderAll();
-
-      // Sinaliza que dados vieram da nuvem → não há alteração local pendente
-      window.dispatchEvent(new CustomEvent('cloud-data-applied'));
 
       if (migrated && typeof window.__persistLocalToCloud === 'function') {
         window.__persistLocalToCloud();
@@ -1288,12 +1102,14 @@
       }, 2800);
     }
 
+    // Badge de status (cicla por clique)
     function getStatusBadgeClass(status) {
       if (status === 'Concluído') return 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
       if (status === 'Em Andamento') return 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100';
       return 'bg-stone-100 text-stone-600 border-stone-200 hover:bg-stone-200';
     }
 
+    // Badge de pagamento (para pedidos Concluído)
     function getPagamentoBadgeHTML(p) {
       if (p.status !== 'Concluído') return '';
       if (p.pago) {
@@ -1396,7 +1212,7 @@
       lucroEl.textContent = formatMoeda(lucroLiquido);
       lucroEl.className = `text-xl font-bold tracking-tight tabular-nums ${lucroLiquido >= 0 ? 'text-brand-600' : 'text-rose-600'}`;
 
-      // Badges da sidebar
+      // Atualiza badge da sidebar
       const badgeDesktop = document.getElementById('nav-receber-badge');
       const badgeMobile = document.getElementById('nav-receber-badge-mobile');
       const count = concluidosNaoPagos.length;
@@ -1661,6 +1477,7 @@
         p.dataConclusao = getHojeISO();
       }
 
+      // Se entrou em Concluído, mantém pago como estava (padrão false → A Receber)
       if (p.status === 'Concluído' && p.pago === undefined) {
         p.pago = false;
       }
@@ -1681,7 +1498,7 @@
     function renderReceber() {
       const pendentes = pedidos
         .filter(p => p.status === 'Concluído' && !p.pago)
-        .sort((a, b) => (a.dataConclusao || '').localeCompare(b.dataConclusao || ''));
+        .sort((a, b) => (a.dataConclusao || '').localeCompare(b.dataConclusao || '')); // mais antigos primeiro
 
       const total = pendentes.reduce((s, p) => s + Number(p.valor), 0);
 
@@ -1944,10 +1761,10 @@
             label: 'R$',
             data: [receitasPagas, aReceber, despesas, lucro],
             backgroundColor: [
-              '#059669',
-              '#0284c7',
-              '#e11d48',
-              lucro >= 0 ? '#c96156' : '#9f1239',
+              '#059669',   // Caixa: verde
+              '#0284c7',   // A receber: azul
+              '#e11d48',   // Gastos: rosa
+              lucro >= 0 ? '#c96156' : '#9f1239',  // Lucro: brand ou vermelho
             ],
             borderRadius: 10,
             barThickness: 44
@@ -2016,35 +1833,33 @@
       document.getElementById('soma-materiais-tbody').innerHTML = listaMat.length ? listaMat.map(i => `
         <tr class="table-row-hover hover:bg-stone-50/60">
           <td class="py-2.5 pr-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoriaBadgeClass(i.cat)}">${i.cat}</span></td>
-          <td class="py-2.5 px-2 text-center text-stone-600 tabular-nums">${i.qtd}x</td>
+          <td class="py-2.5 px-2 text-center text-stone-600 tabular-nums">${i.qtd}</td>
           <td class="py-2.5 pl-2 text-right font-semibold text-rose-600 tabular-nums">${formatMoeda(i.total)}</td>
         </tr>
-      `).join('') : `<tr><td colspan="3" class="py-8 text-center text-stone-400 text-sm">Sem gastos cadastrados.</td></tr>`;
+      `).join('') : `<tr><td colspan="3" class="py-8 text-center text-stone-400 text-sm">Sem gastos registrados.</td></tr>`;
     }
 
     // ==================== SERVIÇOS ====================
     function renderServicos() {
       const tbody = document.getElementById('servicos-tbody');
-      if (!tbody) return;
-
-      const contagem = {};
-      pedidos.forEach(p => { contagem[p.servicoNome] = (contagem[p.servicoNome] || 0) + 1; });
-
-      tbody.innerHTML = servicos.length ? servicos.map(s => `
-        <tr class="table-row-hover hover:bg-stone-50/60">
-          <td class="py-3.5 px-5 font-medium text-stone-800">${s.nome}</td>
-          <td class="py-3.5 px-4 text-right font-semibold text-stone-900 tabular-nums">${formatMoeda(s.valor)}</td>
-          <td class="py-3.5 px-4 text-center hidden sm:table-cell">
-            <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-600 tabular-nums">${contagem[s.nome] || 0}x</span>
-          </td>
-          <td class="py-3.5 px-5 text-right">
-            <div class="inline-flex items-center gap-1">
-              <button onclick="openServicoModal('${s.id}')" aria-label="Editar" class="p-2 text-stone-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-              <button onclick="confirmarExclusaoServico('${s.id}')" aria-label="Excluir" class="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-            </div>
-          </td>
-        </tr>
-      `).join('') : `<tr><td colspan="4" class="py-8 text-center text-stone-400 text-sm">Nenhum serviço cadastrado.</td></tr>`;
+      tbody.innerHTML = servicos.length ? servicos.map(s => {
+        const qtd = pedidos.filter(p => p.servicoNome === s.nome).length;
+        return `
+          <tr class="table-row-hover hover:bg-stone-50/60">
+            <td class="py-3.5 px-5 font-medium text-stone-800">${s.nome}</td>
+            <td class="py-3.5 px-4 text-right font-semibold text-brand-600 tabular-nums">${formatMoeda(s.valor)}</td>
+            <td class="py-3.5 px-4 text-center hidden sm:table-cell">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-600 tabular-nums">${qtd}</span>
+            </td>
+            <td class="py-3.5 px-5 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openServicoModal('${s.id}')" aria-label="Editar" class="p-2 text-stone-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button onclick="confirmarExclusaoServico('${s.id}')" aria-label="Excluir" class="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="4" class="py-10 text-center text-stone-400 text-sm">Nenhum serviço cadastrado.</td></tr>`;
     }
 
     function openServicoModal(id = null) {
@@ -2066,18 +1881,15 @@
     function salvarServico(e) {
       e.preventDefault();
       const id = document.getElementById('servico-id').value;
-      const obj = {
-        id: id || 'srv-' + Date.now(),
-        nome: document.getElementById('servico-nome').value.trim(),
-        valor: parseFloat(document.getElementById('servico-valor').value) || 0,
-      };
+      const nome = document.getElementById('servico-nome').value.trim();
+      const valor = parseFloat(document.getElementById('servico-valor').value) || 0;
       if (id) {
         const idx = servicos.findIndex(x => x.id === id);
-        if (idx >= 0) servicos[idx] = obj;
+        if (idx >= 0) servicos[idx] = { id, nome, valor };
         showToast('Serviço atualizado!');
       } else {
-        servicos.push(obj);
-        showToast('Serviço cadastrado!');
+        servicos.push({ id: 'srv-' + Date.now(), nome, valor });
+        showToast('Serviço adicionado!');
       }
       saveData();
       closeModal('modal-servico');
@@ -2085,106 +1897,48 @@
     }
 
     function confirmarExclusaoServico(id) {
-      abrirConfirmacao('Excluir Serviço', 'Deseja realmente excluir este serviço da tabela?', () => {
+      abrirConfirmacao('Excluir Serviço', 'Remover este serviço da tabela de preços?', () => {
         servicos = servicos.filter(x => x.id !== id);
         saveData();
         renderAll();
-        showToast('Serviço excluído.');
+        showToast('Serviço removido.');
       });
     }
 
-    // ==================== MODAIS ====================
-    function openModal(id) {
-      const modal = document.getElementById(id);
-      if (!modal) return;
-      modal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-      lucide.createIcons();
-    }
-
-    function closeModal(id) {
-      const modal = document.getElementById(id);
-      if (!modal) return;
-      modal.classList.add('hidden');
-      document.body.style.overflow = '';
-      if (id === 'modal-confirm') confirmCallback = null;
-    }
-
-    function abrirConfirmacao(title, message, callback) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-message').textContent = message;
-      confirmCallback = callback;
-      openModal('modal-confirm');
-    }
-
-    // Fecha modais ao clicar fora / ESC
-    document.addEventListener('click', (e) => {
-      if (e.target.classList && e.target.classList.contains('fixed') && e.target.classList.contains('inset-0')) {
-        if (e.target.id && e.target.id.startsWith('modal-')) {
-          closeModal(e.target.id);
-        }
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        ['modal-pedido', 'modal-material', 'modal-servico', 'modal-confirm'].forEach(id => {
-          const m = document.getElementById(id);
-          if (m && !m.classList.contains('hidden')) closeModal(id);
-        });
-      }
-    });
-
-    // ==================== EXPORT / IMPORT ====================
+    // ==================== EXPORT / BACKUP ====================
     function exportCSV() {
-      const rows = [['Cliente', 'Serviço', 'Valor', 'Solicitação', 'Conclusão', 'Status', 'Pago', 'Data Pagamento', 'Observações']];
-      pedidos.forEach(p => {
-        rows.push([
-          p.cliente, p.servicoNome, Number(p.valor).toFixed(2),
-          p.dataSolicitacao || '', p.dataConclusao || '',
-          p.status, p.pago ? 'Sim' : 'Não',
-          p.dataPagamento || '', (p.obs || '').replace(/[\n\r,;]/g, ' ')
-        ]);
-      });
-      rows.push([]);
-      rows.push(['Material', 'Categoria', 'Qtd', 'Un', 'Unit', 'Total', 'Data', 'Fornecedor', 'Observações']);
-      materiais.forEach(m => {
-        rows.push([
-          m.nome, m.categoria, m.qtd, m.unidade, (Number(m.unitario) || 0).toFixed(2),
-          Number(m.total).toFixed(2), m.data || '', m.fornecedor || '',
-          (m.obs || '').replace(/[\n\r,;]/g, ' ')
-        ]);
-      });
-
-      const csv = rows.map(r => r.map(cell => {
-        const s = String(cell ?? '');
-        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-      }).join(',')).join('\n');
-
-      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+      const header = ['Tipo', 'Data', 'Descrição', 'Categoria/Serviço', 'Valor (R$)', 'Status', 'Pagamento', 'Data Pagamento'];
+      const rowsPedidos = pedidos.map(p => [
+        'Pedido', p.dataSolicitacao, `"${p.cliente}"`, `"${p.servicoNome}"`,
+        p.valor.toFixed(2).replace('.', ','), p.status,
+        p.status === 'Concluído' ? (p.pago ? 'Pago' : 'A receber') : '—',
+        p.dataPagamento || ''
+      ].join(';'));
+      const rowsMateriais = materiais.map(m => [
+        'Gasto Material', m.data, `"${m.nome}"`, `"${m.categoria}"`,
+        (-m.total).toFixed(2).replace('.', ','), `${m.qtd} ${m.unidade}`, '—', ''
+      ].join(';'));
+      const csv = '\uFEFF' + [header.join(';'), ...rowsPedidos, ...rowsMateriais].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ateliepro-${getHojeISO()}.csv`;
-      document.body.appendChild(a);
+      a.download = `relatorio-ateliepro-${getHojeISO()}.csv`;
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('CSV exportado!');
     }
 
     function exportJSON() {
-      const data = { servicos, pedidos, materiais, exportedAt: new Date().toISOString() };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const data = JSON.stringify({ servicos, pedidos, materiais, exportedAt: new Date().toISOString() }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ateliepro-backup-${getHojeISO()}.json`;
-      document.body.appendChild(a);
+      a.download = `backup-ateliepro-${getHojeISO()}.json`;
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Backup baixado!');
+      showToast('Backup JSON baixado!');
     }
 
     function importJSON(event) {
@@ -2193,21 +1947,20 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const data = JSON.parse(e.target.result);
-          if (!data || typeof data !== 'object') throw new Error('Formato inválido');
-          abrirConfirmacao('Restaurar Backup',
-            'Isso substituirá todos os dados atuais. Deseja continuar?',
-            () => {
-              if (Array.isArray(data.servicos)) servicos = data.servicos;
-              if (Array.isArray(data.pedidos)) pedidos = data.pedidos;
-              if (Array.isArray(data.materiais)) materiais = data.materiais;
-              migrateData();
-              saveData();
-              renderAll();
-              showToast('Backup restaurado!');
-            });
-        } catch (err) {
-          showToast('Arquivo inválido!');
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.servicos) && Array.isArray(parsed.pedidos)) {
+            servicos = parsed.servicos;
+            pedidos = parsed.pedidos;
+            materiais = Array.isArray(parsed.materiais) ? parsed.materiais : [];
+            migrateData();
+            saveData();
+            renderAll();
+            showToast('Backup restaurado!');
+          } else {
+            showToast('Arquivo JSON inválido.');
+          }
+        } catch {
+          showToast('Erro ao ler o arquivo.');
         }
       };
       reader.readAsText(file);
@@ -2215,48 +1968,191 @@
     }
 
     function confirmarResetDados() {
-      abrirConfirmacao('Restaurar Exemplos',
-        'Isso substituirá todos os dados atuais pelos exemplos padrão. Deseja continuar?',
-        () => {
-          servicos = [...DEFAULT_SERVICOS];
-          pedidos = [...DEFAULT_PEDIDOS];
-          materiais = [...DEFAULT_MATERIAIS];
-          migrateData();
-          saveData();
-          renderAll();
-          showToast('Dados de exemplo restaurados!');
-        });
+      abrirConfirmacao('Restaurar Exemplos', 'Isso substituirá seus dados atuais pelos exemplos iniciais. Continuar?', () => {
+        servicos = [...DEFAULT_SERVICOS];
+        pedidos = [...DEFAULT_PEDIDOS];
+        materiais = [...DEFAULT_MATERIAIS];
+        saveData();
+        renderAll();
+        showToast('Exemplos restaurados!');
+      });
     }
 
-    // ==================== INIT ====================
-    loadData();
-    renderAll();
+    // ==================== MODAIS ====================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
 
-    // Handler do botão OK do modal de confirmação
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      const anyOpen = ['modal-pedido', 'modal-material', 'modal-servico', 'modal-confirm']
+        .some(m => !document.getElementById(m).classList.contains('hidden'));
+      if (!anyOpen) document.body.style.overflow = '';
+    }
+
+    function abrirConfirmacao(titulo, msg, callback) {
+      document.getElementById('confirm-title').textContent = titulo;
+      document.getElementById('confirm-message').textContent = msg;
+      confirmCallback = callback;
+      openModal('modal-confirm');
+    }
+
     document.getElementById('confirm-btn-ok').addEventListener('click', () => {
-      if (typeof confirmCallback === 'function') confirmCallback();
+      if (confirmCallback) confirmCallback();
       confirmCallback = null;
       closeModal('modal-confirm');
     });
 
-    // ==================== BOOT AUTO SYNC ====================
-    let autoSyncBooted = false;
+    ['modal-pedido', 'modal-material', 'modal-servico', 'modal-confirm'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
 
-    window.addEventListener('cloud-status', (e) => {
-      if (!autoSyncBooted && e.detail && e.detail.ready) {
-        autoSyncBooted = true;
-        initAutoSync();
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['modal-pedido', 'modal-material', 'modal-servico', 'modal-confirm'].forEach(id => {
+          if (!document.getElementById(id).classList.contains('hidden')) closeModal(id);
+        });
       }
     });
 
-    // Fallback: se o módulo de nuvem não disparar cloud-status em 3s,
-    // inicializamos mesmo assim (garante auto sync funcionando)
-    setTimeout(() => {
-      if (!autoSyncBooted) {
-        autoSyncBooted = true;
-        initAutoSync();
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      navigate('dashboard');
+      updateCloudBadges({ ready: false, online: navigator.onLine, saving: false, error: null, uid: null });
+    });
+  </script>
+
+  <!-- ==================== SCRIPT NUVEM (Firebase) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA82JdAU7RdXdlZErGUST5PQVXzd7z6k28",
+      authDomain: "atelie-andrea.firebaseapp.com",
+      projectId: "atelie-andrea",
+      storageBucket: "atelie-andrea.firebasestorage.app",
+      messagingSenderId: "593502376318",
+      appId: "1:593502376318:web:0b1776128c4960ab48e32f",
+      measurementId: "G-Q5HEEFR3WB"
+    };
+
+    const LOCAL_TS_KEY = 'ateliepro_lastLocalChange';
+    const SAVE_DEBOUNCE_MS = 800;
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const cloudState = { ready: false, online: navigator.onLine, saving: false, lastSync: null, error: null, uid: null };
+
+    function emit(patch = {}) {
+      Object.assign(cloudState, patch);
+      window.dispatchEvent(new CustomEvent('cloud-status', { detail: { ...cloudState } }));
+    }
+
+    let userDocRef = null;
+    let saveTimer = null;
+    let hasPendingCloudWrite = false;
+    let unsubscribeSnapshot = null;
+    let initialized = false;
+
+    function scheduleCloudSave(payload) {
+      if (!userDocRef) return;
+      hasPendingCloudWrite = true;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          emit({ saving: true, error: null });
+          await setDoc(userDocRef, {
+            servicos: payload.servicos || [],
+            pedidos: payload.pedidos || [],
+            materiais: payload.materiais || [],
+            updatedAt: serverTimestamp(),
+            schemaVersion: 2,
+          }, { merge: true });
+          hasPendingCloudWrite = false;
+          emit({ saving: false, lastSync: new Date(), error: null });
+        } catch (err) {
+          console.error('[cloud] falha ao salvar:', err);
+          emit({ saving: false, error: err.message || 'Falha ao salvar' });
+        }
+      }, SAVE_DEBOUNCE_MS);
+    }
+
+    window.__cloudSaveReal = scheduleCloudSave;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        try { await signInAnonymously(auth); }
+        catch (err) { console.error('[cloud] auth falhou:', err); emit({ error: 'Autenticação indisponível' }); }
+        return;
       }
-    }, 3000);
+
+      if (initialized) return;
+      initialized = true;
+
+      emit({ uid: user.uid });
+      userDocRef = doc(db, 'users', user.uid, 'atelie', 'app');
+
+      try {
+        const snap = await getDoc(userDocRef);
+        if (snap.exists()) {
+          const cloudData = snap.data();
+          const localTs = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
+          const cloudTs = cloudData.updatedAt?.toDate?.()?.getTime() || 0;
+
+          if (localTs > cloudTs) {
+            if (typeof window.__getAppData === 'function') scheduleCloudSave(window.__getAppData());
+          } else {
+            if (typeof window.__applyCloudData === 'function') {
+              window.__applyCloudData({
+                servicos: cloudData.servicos || [],
+                pedidos: cloudData.pedidos || [],
+                materiais: cloudData.materiais || [],
+              });
+            }
+            emit({ lastSync: cloudData.updatedAt?.toDate?.() || new Date() });
+          }
+        } else {
+          if (typeof window.__getAppData === 'function') scheduleCloudSave(window.__getAppData());
+        }
+        emit({ ready: true });
+      } catch (err) {
+        console.error('[cloud] carga inicial falhou:', err);
+        emit({ ready: true, error: 'Erro ao carregar (modo offline)' });
+      }
+
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      unsubscribeSnapshot = onSnapshot(userDocRef, (snap) => {
+        if (!snap.exists()) return;
+        if (snap.metadata.hasPendingWrites) return;
+        const data = snap.data();
+        if (typeof window.__applyCloudData === 'function') {
+          window.__applyCloudData({
+            servicos: data.servicos || [],
+            pedidos: data.pedidos || [],
+            materiais: data.materiais || [],
+          });
+        }
+        emit({ lastSync: data.updatedAt?.toDate?.() || new Date() });
+      }, (err) => console.error('[cloud] erro no listener:', err));
+    });
+
+    window.addEventListener('online', () => {
+      emit({ online: true });
+      if (hasPendingCloudWrite && userDocRef && typeof window.__getAppData === 'function') {
+        scheduleCloudSave(window.__getAppData());
+      }
+    });
+
+    window.addEventListener('offline', () => emit({ online: false }));
   </script>
 
 </body>

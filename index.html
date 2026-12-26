@@ -25,29 +25,14 @@
           },
           colors: {
             brand: {
-              50:  '#fdf7f6',
-              100: '#fbecea',
-              200: '#f6d6d1',
-              300: '#efb5ac',
-              400: '#e2887d',
-              500: '#c96156',
-              600: '#a8473d',
-              700: '#8a372f',
-              800: '#712f29',
-              900: '#5e2b26',
-              950: '#331411',
+              50: '#fdf7f6', 100: '#fbecea', 200: '#f6d6d1', 300: '#efb5ac',
+              400: '#e2887d', 500: '#c96156', 600: '#a8473d', 700: '#8a372f',
+              800: '#712f29', 900: '#5e2b26', 950: '#331411',
             },
             wine: {
-              50:  '#faf5f7',
-              100: '#f4e8ed',
-              200: '#e8d1da',
-              300: '#d5adbc',
-              400: '#bc7f97',
-              500: '#a25d79',
-              600: '#874663',
-              700: '#6f3750',
-              800: '#5c2f43',
-              900: '#4d2938',
+              50: '#faf5f7', 100: '#f4e8ed', 200: '#e8d1da', 300: '#d5adbc',
+              400: '#bc7f97', 500: '#a25d79', 600: '#874663', 700: '#6f3750',
+              800: '#5c2f43', 900: '#4d2938',
             },
             cream: '#FAF8F6',
             canvas: '#F7F4F1',
@@ -61,7 +46,6 @@
           keyframes: {
             fadeIn: { from: { opacity: 0, transform: 'translateY(8px)' }, to: { opacity: 1, transform: 'translateY(0)' } },
             modalIn: { from: { opacity: 0, transform: 'scale(0.96) translateY(8px)' }, to: { opacity: 1, transform: 'scale(1) translateY(0)' } },
-            slideIn: { from: { transform: 'translateX(-6px)', opacity: 0 }, to: { transform: 'translateX(0)', opacity: 1 } },
           },
           animation: {
             'fade-in': 'fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards',
@@ -73,14 +57,7 @@
   </script>
 
   <style>
-    :root {
-      --brand-500: #c96156;
-      --brand-600: #a8473d;
-      --stone-800: #292524;
-    }
-
     html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-
     body {
       background-color: #F7F4F1;
       color: #1c1917;
@@ -89,59 +66,34 @@
       -moz-osx-font-smoothing: grayscale;
       -webkit-tap-highlight-color: transparent;
     }
-
-    /* Focus visível global (acessibilidade) */
-    :focus-visible {
-      outline: 2px solid var(--brand-500);
-      outline-offset: 2px;
-      border-radius: 8px;
-    }
-
-    /* Scrollbar refinado */
+    :focus-visible { outline: 2px solid #c96156; outline-offset: 2px; border-radius: 8px; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 9999px; border: 2px solid transparent; background-clip: content-box; }
     ::-webkit-scrollbar-thumb:hover { background: #a8a29e; background-clip: content-box; }
 
-    /* Padrão decorativo sutil para cards de destaque */
     .card-pattern {
       background-image:
         radial-gradient(circle at 100% 0%, rgba(201, 97, 86, 0.06) 0%, transparent 45%),
         radial-gradient(circle at 0% 100%, rgba(135, 70, 99, 0.04) 0%, transparent 40%);
     }
-
-    /* Indicador lateral de navegação ativa */
     .nav-item { position: relative; }
     .nav-item.is-active::before {
-      content: '';
-      position: absolute;
-      left: -4px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 3px;
-      height: 20px;
-      background: var(--brand-500);
-      border-radius: 0 3px 3px 0;
+      content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 20px; background: #c96156; border-radius: 0 3px 3px 0;
     }
-
-    /* Indicador superior de navegação mobile ativa */
     .nav-mobile-item { position: relative; }
     .nav-mobile-item.is-active::after {
-      content: '';
-      position: absolute;
-      top: -8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 18px;
-      height: 3px;
-      background: var(--brand-500);
-      border-radius: 3px;
+      content: ''; position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+      width: 18px; height: 3px; background: #c96156; border-radius: 3px;
     }
-
-    /* Reserva visual para tabelas */
     .table-row-hover { transition: background-color 150ms ease; }
 
-    /* Print */
+    @keyframes cloud-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
@@ -149,7 +101,6 @@
       .print-shadow-none { box-shadow: none !important; border: 1px solid #e7e5e4 !important; }
       .page-section { display: block !important; }
     }
-
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.001ms !important;
@@ -164,17 +115,25 @@
   <!-- ==================== SIDEBAR DESKTOP ==================== -->
   <aside class="no-print hidden md:flex md:flex-col md:w-72 bg-white border-r border-stone-200/70 fixed h-full z-30">
 
-    <!-- Marca -->
-    <div class="px-6 py-6 flex items-center gap-3">
-      <div class="relative">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-card">
-          <i data-lucide="scissors" class="w-5 h-5"></i>
+    <!-- Marca + Status Nuvem -->
+    <div class="px-6 pt-6 pb-4 border-b border-stone-100">
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-card">
+            <i data-lucide="scissors" class="w-5 h-5"></i>
+          </div>
         </div>
-        <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white"></span>
+        <div class="leading-tight flex-1 min-w-0">
+          <h1 class="font-display font-bold text-lg text-stone-900 tracking-tight">AteliêPro</h1>
+          <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em] mt-0.5">Gestão de Costura</p>
+        </div>
       </div>
-      <div class="leading-tight">
-        <h1 class="font-display font-bold text-lg text-stone-900 tracking-tight">AteliêPro</h1>
-        <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em] mt-0.5">Gestão de Costura</p>
+      <div class="mt-4 flex items-center justify-between">
+        <span class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em]">Sincronização</span>
+        <div id="cloud-status-desktop" class="flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-semibold transition-colors" style="background-color: #f5f5f4; color: #57534e;" title="Status da nuvem">
+          <span id="cloud-dot-desktop" class="w-1.5 h-1.5 rounded-full" style="background-color: #a8a29e;"></span>
+          <span id="cloud-label-desktop">Local</span>
+        </div>
       </div>
     </div>
 
@@ -231,6 +190,9 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5">
+        <div id="cloud-status-mobile" class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors" style="background-color: #f5f5f4;" aria-label="Status da nuvem: Local" title="Local">
+          <span id="cloud-dot-mobile" class="w-2 h-2 rounded-full" style="background-color: #a8a29e;"></span>
+        </div>
         <button onclick="openMaterialModal()" aria-label="Novo gasto" class="w-9 h-9 rounded-xl bg-stone-900 hover:bg-stone-800 text-white flex items-center justify-center shadow-soft active:scale-95 transition">
           <i data-lucide="shopping-cart" class="w-4 h-4"></i>
         </button>
@@ -244,9 +206,8 @@
   <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
   <main class="flex-1 md:ml-72 pb-24 md:pb-10 px-4 sm:px-6 lg:px-10 pt-6 max-w-[1400px] w-full mx-auto">
 
-    <!-- ==================== PÁGINA 1: DASHBOARD ==================== -->
+    <!-- PÁGINA 1: DASHBOARD -->
     <section id="page-dashboard" class="page-section space-y-6 animate-fade-in">
-
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <p class="text-[11px] font-semibold text-brand-600 uppercase tracking-[0.14em] mb-1.5">Visão geral</p>
@@ -265,10 +226,7 @@
         </div>
       </div>
 
-      <!-- KPIs -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-
-        <!-- Faturamento -->
         <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-4">
             <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Faturamento</span>
@@ -278,12 +236,10 @@
           </div>
           <p id="stat-caixa" class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">R$ 0,00</p>
           <p id="stat-a-receber-sub" class="text-xs text-emerald-600 font-medium mt-1.5 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            Recebido no caixa
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Recebido no caixa
           </p>
         </div>
 
-        <!-- Gastos -->
         <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-4">
             <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Gastos Materiais</span>
@@ -293,12 +249,10 @@
           </div>
           <p id="stat-gastos" class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">R$ 0,00</p>
           <p id="stat-gastos-qtd" class="text-xs text-rose-600 font-medium mt-1.5 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-            0 compras registradas
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> 0 compras registradas
           </p>
         </div>
 
-        <!-- Lucro -->
         <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-4">
             <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Lucro Líquido</span>
@@ -310,7 +264,6 @@
           <p class="text-xs text-stone-400 font-medium mt-1.5">Receitas − Despesas</p>
         </div>
 
-        <!-- Em Aberto -->
         <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-4">
             <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Em Aberto</span>
@@ -320,15 +273,12 @@
           </div>
           <p id="stat-abertos" class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">0</p>
           <p id="stat-receber" class="text-xs text-amber-600 font-medium mt-1.5 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-            R$ 0,00 a receber
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> R$ 0,00 a receber
           </p>
         </div>
       </div>
 
-      <!-- Gráfico + Listas -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
         <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-stone-200/70 shadow-card flex flex-col">
           <div class="flex items-start justify-between mb-5">
             <div>
@@ -368,9 +318,8 @@
       </div>
     </section>
 
-    <!-- ==================== PÁGINA 2: PEDIDOS ==================== -->
+    <!-- PÁGINA 2: PEDIDOS -->
     <section id="page-pedidos" class="page-section hidden space-y-5 animate-fade-in">
-
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <p class="text-[11px] font-semibold text-brand-600 uppercase tracking-[0.14em] mb-1.5">Operação</p>
@@ -378,12 +327,10 @@
           <p class="text-sm text-stone-500 mt-1.5">Gerencie solicitações, prazos e status de entrega.</p>
         </div>
         <button onclick="openPedidoModal()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-soft hover:shadow-card transition active:scale-[0.98] no-print">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>Novo Pedido</span>
+          <i data-lucide="plus" class="w-4 h-4"></i><span>Novo Pedido</span>
         </button>
       </div>
 
-      <!-- Filtros -->
       <div class="bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card no-print">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div class="md:col-span-5 relative">
@@ -406,7 +353,6 @@
         </div>
       </div>
 
-      <!-- Tabela Desktop -->
       <div class="hidden lg:block bg-white rounded-2xl border border-stone-200/70 shadow-card overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -426,10 +372,8 @@
         </div>
       </div>
 
-      <!-- Cards Mobile -->
       <div id="pedidos-cards-mobile" class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:hidden"></div>
 
-      <!-- Empty -->
       <div id="pedidos-empty" class="hidden bg-white rounded-2xl p-12 border border-stone-200/70 text-center">
         <div class="w-14 h-14 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-4">
           <i data-lucide="inbox" class="w-6 h-6"></i>
@@ -439,9 +383,8 @@
       </div>
     </section>
 
-    <!-- ==================== PÁGINA 3: MATERIAIS ==================== -->
+    <!-- PÁGINA 3: MATERIAIS -->
     <section id="page-materiais" class="page-section hidden space-y-5 animate-fade-in">
-
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <p class="text-[11px] font-semibold text-brand-600 uppercase tracking-[0.14em] mb-1.5">Suprimentos</p>
@@ -449,12 +392,10 @@
           <p class="text-sm text-stone-500 mt-1.5">Controle linhas, agulhas, zíperes, tecidos e ferramentas.</p>
         </div>
         <button onclick="openMaterialModal()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-soft hover:shadow-card transition active:scale-[0.98] no-print">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>Novo Gasto</span>
+          <i data-lucide="plus" class="w-4 h-4"></i><span>Novo Gasto</span>
         </button>
       </div>
 
-      <!-- Stats -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-3">
@@ -490,7 +431,6 @@
         </div>
       </div>
 
-      <!-- Filtros -->
       <div class="bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card no-print">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div class="md:col-span-7 relative">
@@ -512,7 +452,6 @@
         </div>
       </div>
 
-      <!-- Tabela Desktop -->
       <div class="hidden lg:block bg-white rounded-2xl border border-stone-200/70 shadow-card overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -543,9 +482,8 @@
       </div>
     </section>
 
-    <!-- ==================== PÁGINA 4: RELATÓRIOS ==================== -->
+    <!-- PÁGINA 4: RELATÓRIOS -->
     <section id="page-relatorios" class="page-section hidden space-y-6 animate-fade-in">
-
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 no-print">
         <div>
           <p class="text-[11px] font-semibold text-brand-600 uppercase tracking-[0.14em] mb-1.5">Análise</p>
@@ -568,17 +506,12 @@
         <div class="bg-white rounded-2xl p-6 border border-stone-200/70 shadow-card print-shadow-none">
           <h3 class="font-display font-bold text-stone-900 text-lg tracking-tight">Receitas vs. Despesas</h3>
           <p class="text-xs text-stone-500 mt-0.5 mb-5">Comparativo financeiro e lucro líquido</p>
-          <div class="relative h-[260px]">
-            <canvas id="financeiroChart"></canvas>
-          </div>
+          <div class="relative h-[260px]"><canvas id="financeiroChart"></canvas></div>
         </div>
-
         <div class="bg-white rounded-2xl p-6 border border-stone-200/70 shadow-card print-shadow-none">
           <h3 class="font-display font-bold text-stone-900 text-lg tracking-tight">Ranking de serviços</h3>
           <p class="text-xs text-stone-500 mt-0.5 mb-5">Pedidos por tipo de costura</p>
-          <div class="relative h-[260px]">
-            <canvas id="servicosBarChart"></canvas>
-          </div>
+          <div class="relative h-[260px]"><canvas id="servicosBarChart"></canvas></div>
         </div>
       </div>
 
@@ -617,15 +550,15 @@
         </div>
       </div>
 
-      <!-- Backup -->
+      <!-- Backup Manual (JSON) -->
       <div class="no-print bg-white rounded-2xl p-6 border border-stone-200/70 shadow-card">
         <div class="flex items-start gap-3 mb-5">
           <div class="w-10 h-10 rounded-xl bg-stone-100 text-stone-600 flex items-center justify-center shrink-0">
             <i data-lucide="database" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="font-display font-bold text-stone-900 text-lg tracking-tight">Backup e restauração</h3>
-            <p class="text-xs text-stone-500 mt-0.5">Seus dados ficam salvos automaticamente neste navegador. Faça backups periódicos.</p>
+            <h3 class="font-display font-bold text-stone-900 text-lg tracking-tight">Backup manual (JSON)</h3>
+            <p class="text-xs text-stone-500 mt-0.5">Seus dados já são sincronizados automaticamente na nuvem. Use esta seção para backups locais adicionais.</p>
           </div>
         </div>
         <div class="flex flex-wrap gap-2.5">
@@ -646,9 +579,8 @@
       </div>
     </section>
 
-    <!-- ==================== PÁGINA 5: SERVIÇOS ==================== -->
+    <!-- PÁGINA 5: SERVIÇOS -->
     <section id="page-servicos" class="page-section hidden space-y-5 animate-fade-in">
-
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <p class="text-[11px] font-semibold text-brand-600 uppercase tracking-[0.14em] mb-1.5">Catálogo</p>
@@ -656,8 +588,7 @@
           <p class="text-sm text-stone-500 mt-1.5">Tipos de costura e valores padrão para agilizar pedidos.</p>
         </div>
         <button onclick="openServicoModal()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-soft hover:shadow-card transition active:scale-[0.98] no-print">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>Novo Serviço</span>
+          <i data-lucide="plus" class="w-4 h-4"></i><span>Novo Serviço</span>
         </button>
       </div>
 
@@ -684,29 +615,24 @@
   <nav class="no-print md:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-stone-200/70 z-30 px-2 pb-[env(safe-area-inset-bottom)]" aria-label="Navegação inferior">
     <div class="flex items-center justify-around py-2">
       <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn-mobile nav-mobile-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
-        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-        <span>Início</span>
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Início</span>
       </button>
       <button onclick="navigate('pedidos')" data-nav="pedidos" class="nav-btn-mobile nav-mobile-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
-        <i data-lucide="clipboard-list" class="w-5 h-5"></i>
-        <span>Pedidos</span>
+        <i data-lucide="clipboard-list" class="w-5 h-5"></i><span>Pedidos</span>
       </button>
       <button onclick="navigate('materiais')" data-nav="materiais" class="nav-btn-mobile nav-mobile-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
-        <i data-lucide="spool" class="w-5 h-5"></i>
-        <span>Materiais</span>
+        <i data-lucide="spool" class="w-5 h-5"></i><span>Materiais</span>
       </button>
       <button onclick="navigate('relatorios')" data-nav="relatorios" class="nav-btn-mobile nav-mobile-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
-        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-        <span>Relatórios</span>
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i><span>Relatórios</span>
       </button>
       <button onclick="navigate('servicos')" data-nav="servicos" class="nav-btn-mobile nav-mobile-item flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
-        <i data-lucide="tags" class="w-5 h-5"></i>
-        <span>Preços</span>
+        <i data-lucide="tags" class="w-5 h-5"></i><span>Preços</span>
       </button>
     </div>
   </nav>
 
-  <!-- ==================== MODAL PEDIDO ==================== -->
+  <!-- ==================== MODAIS ==================== -->
   <div id="modal-pedido" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="animate-modal-in bg-white rounded-2xl w-full max-w-lg shadow-modal border border-stone-200 overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-6 py-5 border-b border-stone-100 flex items-center justify-between">
@@ -723,15 +649,12 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
       <form id="form-pedido" onsubmit="salvarPedido(event)" class="p-6 space-y-4 overflow-y-auto">
         <input type="hidden" id="pedido-id">
-
         <div>
           <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Cliente *</label>
           <input id="pedido-cliente" type="text" required placeholder="Ex: Maria Oliveira" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Tipo de serviço *</label>
@@ -742,7 +665,6 @@
             <input id="pedido-valor" type="number" step="0.01" min="0" required placeholder="0,00" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
           </div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Solicitação *</label>
@@ -753,7 +675,6 @@
             <input id="pedido-data-conclusao" type="date" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
           </div>
         </div>
-
         <div>
           <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Status *</label>
           <select id="pedido-status" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
@@ -762,13 +683,11 @@
             <option value="Concluído">Concluído</option>
           </select>
         </div>
-
         <div>
           <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Observações</label>
           <textarea id="pedido-obs" rows="2" placeholder="Detalhes da peça, medidas, urgência..." class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 resize-none transition"></textarea>
         </div>
-
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-100 -mx-6 px-6 pt-4 mt-6">
+        <div class="flex items-center justify-end gap-2 border-t border-stone-100 -mx-6 px-6 pt-4 mt-6">
           <button type="button" onclick="closeModal('modal-pedido')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Cancelar</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white shadow-soft transition active:scale-[0.98]">Salvar pedido</button>
         </div>
@@ -776,7 +695,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL MATERIAL ==================== -->
   <div id="modal-material" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="animate-modal-in bg-white rounded-2xl w-full max-w-lg shadow-modal border border-stone-200 overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-6 py-5 border-b border-stone-100 flex items-center justify-between">
@@ -793,15 +711,12 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
       <form id="form-material" onsubmit="salvarMaterial(event)" class="p-6 space-y-4 overflow-y-auto">
         <input type="hidden" id="material-id">
-
         <div>
           <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Nome do material *</label>
           <input id="material-nome" type="text" required placeholder="Ex: Linha reta branca 120" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Categoria *</label>
@@ -820,7 +735,6 @@
             <input id="material-data" type="date" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
           </div>
         </div>
-
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Qtd. *</label>
@@ -845,17 +759,14 @@
             <input id="material-total" type="number" step="0.01" min="0" required placeholder="0,00" class="w-full px-3 py-2.5 bg-brand-50 border border-brand-200 font-semibold text-brand-700 rounded-xl text-sm placeholder:text-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
           </div>
         </div>
-
         <div>
           <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Fornecedor (opcional)</label>
           <input id="material-fornecedor" type="text" placeholder="Ex: Armarinho São José" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
         </div>
-
         <div>
           <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Observações (opcional)</label>
           <textarea id="material-obs" rows="2" placeholder="Marca, cor, nota fiscal..." class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 resize-none transition"></textarea>
         </div>
-
         <div class="flex items-center justify-end gap-2 border-t border-stone-100 -mx-6 px-6 pt-4 mt-6">
           <button type="button" onclick="closeModal('modal-material')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Cancelar</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white shadow-soft transition active:scale-[0.98]">Salvar gasto</button>
@@ -864,7 +775,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL SERVIÇO ==================== -->
   <div id="modal-servico" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="animate-modal-in bg-white rounded-2xl w-full max-w-md shadow-modal border border-stone-200 overflow-hidden">
       <div class="px-6 py-5 border-b border-stone-100 flex items-center justify-between">
@@ -881,7 +791,6 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
       <form id="form-servico" onsubmit="salvarServico(event)" class="p-6 space-y-4">
         <input type="hidden" id="servico-id">
         <div>
@@ -900,7 +809,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL CONFIRMAÇÃO ==================== -->
   <div id="modal-confirm" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="animate-modal-in bg-white rounded-2xl w-full max-w-sm shadow-modal border border-stone-200 p-6 text-center">
       <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
@@ -915,17 +823,18 @@
     </div>
   </div>
 
-  <!-- ==================== TOAST ==================== -->
   <div id="toast" class="fixed top-5 right-5 z-[70] hidden items-center gap-2.5 bg-stone-900 text-white px-4 py-3 rounded-xl shadow-modal text-sm font-medium" role="status" aria-live="polite">
     <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
     <span id="toast-msg">Ação realizada!</span>
   </div>
 
+  <!-- ==================== SCRIPT PRINCIPAL (APP) ==================== -->
   <script>
     // ==================== ESTADO & STORAGE ====================
     const STORAGE_KEY_SERVICOS = 'ateliepro_servicos_v1';
     const STORAGE_KEY_PEDIDOS = 'ateliepro_pedidos_v1';
     const STORAGE_KEY_MATERIAIS = 'ateliepro_materiais_v1';
+    const STORAGE_KEY_LAST_LOCAL_CHANGE = 'ateliepro_lastLocalChange';
 
     function getHojeISO(offsetDias = 0) {
       const d = new Date();
@@ -971,17 +880,116 @@
       const savedServicos = localStorage.getItem(STORAGE_KEY_SERVICOS);
       const savedPedidos = localStorage.getItem(STORAGE_KEY_PEDIDOS);
       const savedMateriais = localStorage.getItem(STORAGE_KEY_MATERIAIS);
+
+      const hadData = savedServicos !== null;
+
       servicos = savedServicos ? JSON.parse(savedServicos) : [...DEFAULT_SERVICOS];
       pedidos = savedPedidos ? JSON.parse(savedPedidos) : [...DEFAULT_PEDIDOS];
       materiais = savedMateriais ? JSON.parse(savedMateriais) : [...DEFAULT_MATERIAIS];
-      saveData();
+
+      // Só persiste defaults se for primeira visita (não sobrescreve timestamp)
+      if (!hadData) {
+        localStorage.setItem(STORAGE_KEY_SERVICOS, JSON.stringify(servicos));
+        localStorage.setItem(STORAGE_KEY_PEDIDOS, JSON.stringify(pedidos));
+        localStorage.setItem(STORAGE_KEY_MATERIAIS, JSON.stringify(materiais));
+      }
     }
 
+    // Chamado por ações do usuário — atualiza localStorage + timestamp + dispara cloudSave
     function saveData() {
       localStorage.setItem(STORAGE_KEY_SERVICOS, JSON.stringify(servicos));
       localStorage.setItem(STORAGE_KEY_PEDIDOS, JSON.stringify(pedidos));
       localStorage.setItem(STORAGE_KEY_MATERIAIS, JSON.stringify(materiais));
+      localStorage.setItem(STORAGE_KEY_LAST_LOCAL_CHANGE, Date.now().toString());
+
+      // Delega para a camada de nuvem (se módulo carregado)
+      if (typeof window.__cloudSaveReal === 'function') {
+        window.__cloudSaveReal({ servicos, pedidos, materiais });
+      }
     }
+
+    // ==================== EXPOSIÇÃO PARA A CAMADA DE NUVEM ====================
+    window.__getAppData = () => ({ servicos, pedidos, materiais });
+
+    window.__applyCloudData = (data) => {
+      servicos = Array.isArray(data.servicos) ? data.servicos : [];
+      pedidos = Array.isArray(data.pedidos) ? data.pedidos : [];
+      materiais = Array.isArray(data.materiais) ? data.materiais : [];
+
+      // Persiste no localStorage como cache offline (NÃO atualiza lastLocalChange)
+      localStorage.setItem(STORAGE_KEY_SERVICOS, JSON.stringify(servicos));
+      localStorage.setItem(STORAGE_KEY_PEDIDOS, JSON.stringify(pedidos));
+      localStorage.setItem(STORAGE_KEY_MATERIAIS, JSON.stringify(materiais));
+
+      renderAll();
+    };
+
+    window.__persistLocalToCloud = () => {
+      if (typeof window.__cloudSaveReal === 'function') {
+        window.__cloudSaveReal({ servicos, pedidos, materiais });
+      }
+    };
+
+    // ==================== BADGE DE STATUS DA NUVEM ====================
+    const CLOUD_STYLES = {
+      error:   { dot: '#e11d48', bg: '#fff1f2', text: '#be123c', label: 'Erro',      pulse: false },
+      offline: { dot: '#d97706', bg: '#fffbeb', text: '#b45309', label: 'Offline',   pulse: false },
+      saving:  { dot: '#0284c7', bg: '#f0f9ff', text: '#0369a1', label: 'Salvando…', pulse: true  },
+      synced:  { dot: '#059669', bg: '#ecfdf5', text: '#047857', label: 'Nuvem',     pulse: false },
+      local:   { dot: '#a8a29e', bg: '#f5f5f4', text: '#57534e', label: 'Local',     pulse: false },
+    };
+
+    function updateCloudBadges(detail) {
+      const { ready, online, saving, error, uid } = detail || {};
+
+      let state = 'local';
+      if (error) state = 'error';
+      else if (online === false) state = 'offline';
+      else if (saving) state = 'saving';
+      else if (ready && uid) state = 'synced';
+
+      const style = CLOUD_STYLES[state];
+
+      // Desktop
+      const dBox = document.getElementById('cloud-status-desktop');
+      const dDot = document.getElementById('cloud-dot-desktop');
+      const dLabel = document.getElementById('cloud-label-desktop');
+      if (dBox && dDot && dLabel) {
+        dBox.style.backgroundColor = style.bg;
+        dBox.style.color = style.text;
+        dBox.setAttribute('title', `Nuvem: ${style.label}`);
+        dDot.style.backgroundColor = style.dot;
+        dDot.style.animation = style.pulse ? 'cloud-pulse 1.5s ease-in-out infinite' : 'none';
+        dLabel.textContent = style.label;
+      }
+
+      // Mobile (só bolinha)
+      const mBox = document.getElementById('cloud-status-mobile');
+      const mDot = document.getElementById('cloud-dot-mobile');
+      if (mBox && mDot) {
+        mBox.style.backgroundColor = style.bg;
+        mBox.setAttribute('aria-label', `Status da nuvem: ${style.label}`);
+        mBox.setAttribute('title', style.label);
+        mDot.style.backgroundColor = style.dot;
+        mDot.style.animation = style.pulse ? 'cloud-pulse 1.5s ease-in-out infinite' : 'none';
+      }
+    }
+
+    window.addEventListener('cloud-status', (e) => updateCloudBadges(e.detail));
+
+    // ==================== SINCRONIZAÇÃO ENTRE ABAS (localStorage) ====================
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY_PEDIDOS || e.key === STORAGE_KEY_SERVICOS || e.key === STORAGE_KEY_MATERIAIS) {
+        // Outra aba alterou — recarrega estado sem re-disparar save
+        const savedServicos = localStorage.getItem(STORAGE_KEY_SERVICOS);
+        const savedPedidos = localStorage.getItem(STORAGE_KEY_PEDIDOS);
+        const savedMateriais = localStorage.getItem(STORAGE_KEY_MATERIAIS);
+        if (savedServicos) servicos = JSON.parse(savedServicos);
+        if (savedPedidos) pedidos = JSON.parse(savedPedidos);
+        if (savedMateriais) materiais = JSON.parse(savedMateriais);
+        renderAll();
+      }
+    });
 
     // ==================== UTILITÁRIOS ====================
     function formatMoeda(valor) {
@@ -1026,11 +1034,8 @@
 
     // ==================== NAVEGAÇÃO ====================
     const pageTitles = {
-      dashboard: 'Dashboard',
-      pedidos: 'Pedidos & Costuras',
-      materiais: 'Materiais',
-      relatorios: 'Relatórios',
-      servicos: 'Tabela de Preços'
+      dashboard: 'Dashboard', pedidos: 'Pedidos & Costuras', materiais: 'Materiais',
+      relatorios: 'Relatórios', servicos: 'Tabela de Preços'
     };
 
     function navigate(page) {
@@ -1053,13 +1058,8 @@
       document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
         const active = btn.dataset.nav === page;
         btn.classList.toggle('is-active', active);
-        if (active) {
-          btn.classList.add('text-brand-600');
-          btn.classList.remove('text-stone-400');
-        } else {
-          btn.classList.remove('text-brand-600');
-          btn.classList.add('text-stone-400');
-        }
+        if (active) { btn.classList.add('text-brand-600'); btn.classList.remove('text-stone-400'); }
+        else { btn.classList.remove('text-brand-600'); btn.classList.add('text-stone-400'); }
       });
 
       renderAll();
@@ -1113,7 +1113,6 @@
       document.getElementById('stat-abertos').textContent = abertos.length;
       document.getElementById('stat-receber').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${formatMoeda(totalReceber)} a receber`;
 
-      // Últimos pedidos
       const ultPedidos = [...pedidos].sort((a, b) => (b.dataSolicitacao || '').localeCompare(a.dataSolicitacao || '')).slice(0, 4);
       document.getElementById('dash-ultimos-pedidos').innerHTML = ultPedidos.length ? ultPedidos.map(p => `
         <div class="py-3 flex items-center justify-between gap-3">
@@ -1128,7 +1127,6 @@
         </div>
       `).join('') : `<p class="py-6 text-center text-stone-400 text-xs">Nenhum pedido cadastrado.</p>`;
 
-      // Últimos gastos
       const ultMateriais = [...materiais].sort((a, b) => (b.data || '').localeCompare(a.data || '')).slice(0, 4);
       document.getElementById('dash-ultimos-materiais').innerHTML = ultMateriais.length ? ultMateriais.map(m => `
         <div class="py-3 flex items-center justify-between gap-3">
@@ -1143,7 +1141,6 @@
         </div>
       `).join('') : `<p class="py-6 text-center text-stone-400 text-xs">Nenhum gasto cadastrado.</p>`;
 
-      // Gráfico
       const mapa = {};
       pedidos.forEach(p => { mapa[p.servicoNome] = (mapa[p.servicoNome] || 0) + 1; });
       const ordenado = Object.entries(mapa).sort((a, b) => b[1] - a[1]).slice(0, 6);
@@ -1158,36 +1155,17 @@
           datasets: [{
             data: ordenado.length ? ordenado.map(i => i[1]) : [1],
             backgroundColor: ordenado.length ? colors.slice(0, ordenado.length) : ['#e7e5e4'],
-            borderWidth: 3,
-            borderColor: '#ffffff',
-            hoverOffset: 8
+            borderWidth: 3, borderColor: '#ffffff', hoverOffset: 8
           }]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '64%',
+          responsive: true, maintainAspectRatio: false, cutout: '64%',
           plugins: {
             legend: {
               position: 'bottom',
-              labels: {
-                boxWidth: 10,
-                usePointStyle: true,
-                pointStyle: 'circle',
-                padding: 14,
-                font: { family: 'Inter', size: 11, weight: '500' },
-                color: '#57534e'
-              }
+              labels: { boxWidth: 10, usePointStyle: true, pointStyle: 'circle', padding: 14, font: { family: 'Inter', size: 11, weight: '500' }, color: '#57534e' }
             },
-            tooltip: {
-              backgroundColor: '#292524',
-              padding: 10,
-              titleFont: { family: 'Inter', size: 12, weight: '600' },
-              bodyFont: { family: 'Inter', size: 12 },
-              cornerRadius: 8,
-              displayColors: true,
-              boxPadding: 4
-            }
+            tooltip: { backgroundColor: '#292524', padding: 10, titleFont: { family: 'Inter', size: 12, weight: '600' }, bodyFont: { family: 'Inter', size: 12 }, cornerRadius: 8, boxPadding: 4 }
           }
         }
       });
@@ -1210,9 +1188,7 @@
       const empty = document.getElementById('pedidos-empty');
 
       if (filtrados.length === 0) {
-        tbody.innerHTML = '';
-        cards.innerHTML = '';
-        empty.classList.remove('hidden');
+        tbody.innerHTML = ''; cards.innerHTML = ''; empty.classList.remove('hidden');
         return;
       }
       empty.classList.add('hidden');
@@ -1366,9 +1342,7 @@
       const empty = document.getElementById('materiais-empty');
 
       if (filtrados.length === 0) {
-        tbody.innerHTML = '';
-        cards.innerHTML = '';
-        empty.classList.remove('hidden');
+        tbody.innerHTML = ''; cards.innerHTML = ''; empty.classList.remove('hidden');
         return;
       }
       empty.classList.add('hidden');
@@ -1500,31 +1474,19 @@
         data: {
           labels: ['Receitas', 'Gastos', 'Lucro'],
           datasets: [{
-            label: 'R$',
-            data: [receitas, despesas, lucro],
+            label: 'R$', data: [receitas, despesas, lucro],
             backgroundColor: ['#059669', '#e11d48', lucro >= 0 ? '#c96156' : '#9f1239'],
-            borderRadius: 10,
-            barThickness: 48
+            borderRadius: 10, barThickness: 48
           }]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           plugins: {
             legend: { display: false },
-            tooltip: {
-              backgroundColor: '#292524',
-              padding: 10,
-              cornerRadius: 8,
-              callbacks: { label: (ctx) => formatMoeda(ctx.parsed.y) }
-            }
+            tooltip: { backgroundColor: '#292524', padding: 10, cornerRadius: 8, callbacks: { label: (ctx) => formatMoeda(ctx.parsed.y) } }
           },
           scales: {
-            y: {
-              beginAtZero: true,
-              grid: { color: '#f5f5f4' },
-              ticks: { callback: v => 'R$ ' + v, color: '#78716c', font: { family: 'Inter', size: 11 } }
-            },
+            y: { beginAtZero: true, grid: { color: '#f5f5f4' }, ticks: { callback: v => 'R$ ' + v, color: '#78716c', font: { family: 'Inter', size: 11 } } },
             x: { grid: { display: false }, ticks: { color: '#78716c', font: { family: 'Inter', size: 12, weight: '500' } } }
           }
         }
@@ -1554,19 +1516,10 @@
         type: 'bar',
         data: {
           labels: topSrv.length ? topSrv.map(i => i.nome) : ['Sem dados'],
-          datasets: [{
-            label: 'Pedidos',
-            data: topSrv.length ? topSrv.map(i => i.qtd) : [0],
-            backgroundColor: '#c96156',
-            hoverBackgroundColor: '#a8473d',
-            borderRadius: 8,
-            barThickness: 20
-          }]
+          datasets: [{ label: 'Pedidos', data: topSrv.length ? topSrv.map(i => i.qtd) : [0], backgroundColor: '#c96156', hoverBackgroundColor: '#a8473d', borderRadius: 8, barThickness: 20 }]
         },
         options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
             x: { beginAtZero: true, ticks: { stepSize: 1, color: '#78716c', font: { family: 'Inter', size: 11 } }, grid: { color: '#f5f5f4' } },
@@ -1657,7 +1610,7 @@
       });
     }
 
-    // ==================== EXPORT / BACKUP ====================
+    // ==================== EXPORT / BACKUP MANUAL ====================
     function exportCSV() {
       const header = ['Tipo', 'Data', 'Descrição', 'Categoria/Serviço', 'Valor (R$)', 'Status/Qtd'];
       const rowsPedidos = pedidos.map(p => ['Pedido', p.dataSolicitacao, `"${p.cliente}"`, `"${p.servicoNome}"`, p.valor.toFixed(2).replace('.', ','), p.status].join(';'));
@@ -1674,7 +1627,7 @@
     }
 
     function exportJSON() {
-      const data = JSON.stringify({ servicos, pedidos, materiais }, null, 2);
+      const data = JSON.stringify({ servicos, pedidos, materiais, exportedAt: new Date().toISOString() }, null, 2);
       const blob = new Blob([data], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1696,7 +1649,7 @@
             servicos = parsed.servicos;
             pedidos = parsed.pedidos;
             materiais = Array.isArray(parsed.materiais) ? parsed.materiais : [];
-            saveData();
+            saveData(); // triggers cloud save + timestamp
             renderAll();
             showToast('Backup restaurado!');
           } else {
@@ -1730,7 +1683,6 @@
 
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
-      // Só libera overflow se nenhum outro modal estiver aberto
       const anyOpen = ['modal-pedido', 'modal-material', 'modal-servico', 'modal-confirm']
         .some(m => !document.getElementById(m).classList.contains('hidden'));
       if (!anyOpen) document.body.style.overflow = '';
@@ -1755,7 +1707,6 @@
       });
     });
 
-    // ESC fecha modais
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         ['modal-pedido', 'modal-material', 'modal-servico', 'modal-confirm'].forEach(id => {
@@ -1768,7 +1719,173 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
       navigate('dashboard');
+      // Estado inicial do badge
+      updateCloudBadges({ ready: false, online: navigator.onLine, saving: false, error: null, uid: null });
     });
   </script>
+
+  <!-- ==================== SCRIPT DE NUVEM (Firebase) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import {
+      getAuth, signInAnonymously, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA82JdAU7RdXdlZErGUST5PQVXzd7z6k28",
+      authDomain: "atelie-andrea.firebaseapp.com",
+      projectId: "atelie-andrea",
+      storageBucket: "atelie-andrea.firebasestorage.app",
+      messagingSenderId: "593502376318",
+      appId: "1:593502376318:web:0b1776128c4960ab48e32f",
+      measurementId: "G-Q5HEEFR3WB"
+    };
+
+    const LOCAL_TS_KEY = 'ateliepro_lastLocalChange';
+    const SAVE_DEBOUNCE_MS = 800;
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    // ---------- Estado global de sincronização ----------
+    const cloudState = {
+      ready: false,
+      online: navigator.onLine,
+      saving: false,
+      lastSync: null,
+      error: null,
+      uid: null,
+    };
+
+    function emit(patch = {}) {
+      Object.assign(cloudState, patch);
+      window.dispatchEvent(new CustomEvent('cloud-status', { detail: { ...cloudState } }));
+    }
+
+    // ---------- Variáveis de controle ----------
+    let userDocRef = null;
+    let saveTimer = null;
+    let hasPendingCloudWrite = false;
+    let unsubscribeSnapshot = null;
+    let initialized = false;
+
+    // ---------- Save com debounce ----------
+    function scheduleCloudSave(payload) {
+      if (!userDocRef) return;
+      hasPendingCloudWrite = true;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          emit({ saving: true, error: null });
+          await setDoc(userDocRef, {
+            servicos: payload.servicos || [],
+            pedidos: payload.pedidos || [],
+            materiais: payload.materiais || [],
+            updatedAt: serverTimestamp(),
+            schemaVersion: 1,
+          }, { merge: true });
+          hasPendingCloudWrite = false;
+          emit({ saving: false, lastSync: new Date(), error: null });
+        } catch (err) {
+          console.error('[cloud] falha ao salvar:', err);
+          emit({ saving: false, error: err.message || 'Falha ao salvar' });
+        }
+      }, SAVE_DEBOUNCE_MS);
+    }
+
+    // Expõe a função real para o script principal
+    window.__cloudSaveReal = scheduleCloudSave;
+
+    // ---------- Autenticação + carga inicial + listener ----------
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        // Primeiro acesso — cria usuário anônimo
+        try {
+          await signInAnonymously(auth);
+        } catch (err) {
+          console.error('[cloud] auth falhou:', err);
+          emit({ error: 'Autenticação indisponível' });
+        }
+        return;
+      }
+
+      if (initialized) return;
+      initialized = true;
+
+      emit({ uid: user.uid });
+      userDocRef = doc(db, 'users', user.uid, 'atelie', 'app');
+
+      // Carga inicial com resolução de conflito por timestamp
+      try {
+        const snap = await getDoc(userDocRef);
+
+        if (snap.exists()) {
+          const cloudData = snap.data();
+          const localTs = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
+          const cloudTs = cloudData.updatedAt?.toDate?.()?.getTime() || 0;
+
+          if (localTs > cloudTs) {
+            // Edição local mais recente (ex.: feita offline) — envia para nuvem
+            if (typeof window.__getAppData === 'function') {
+              scheduleCloudSave(window.__getAppData());
+            }
+          } else {
+            // Nuvem mais recente — aplica no app
+            if (typeof window.__applyCloudData === 'function') {
+              window.__applyCloudData({
+                servicos: cloudData.servicos || [],
+                pedidos: cloudData.pedidos || [],
+                materiais: cloudData.materiais || [],
+              });
+            }
+            emit({ lastSync: cloudData.updatedAt?.toDate?.() || new Date() });
+          }
+        } else {
+          // Documento não existe — primeira vez na nuvem, envia dados locais
+          if (typeof window.__getAppData === 'function') {
+            scheduleCloudSave(window.__getAppData());
+          }
+        }
+        emit({ ready: true });
+      } catch (err) {
+        console.error('[cloud] carga inicial falhou:', err);
+        emit({ ready: true, error: 'Erro ao carregar (modo offline)' });
+      }
+
+      // Listener em tempo real (sincroniza entre abas e dispositivos)
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      unsubscribeSnapshot = onSnapshot(userDocRef, (snap) => {
+        if (!snap.exists()) return;
+        if (snap.metadata.hasPendingWrites) return; // escrita local em voo — ignora
+
+        const data = snap.data();
+        if (typeof window.__applyCloudData === 'function') {
+          window.__applyCloudData({
+            servicos: data.servicos || [],
+            pedidos: data.pedidos || [],
+            materiais: data.materiais || [],
+          });
+        }
+        emit({ lastSync: data.updatedAt?.toDate?.() || new Date() });
+      }, (err) => {
+        console.error('[cloud] erro no listener:', err);
+      });
+    });
+
+    // ---------- Reconexão: retenta escrita pendente ----------
+    window.addEventListener('online', () => {
+      emit({ online: true });
+      if (hasPendingCloudWrite && userDocRef && typeof window.__getAppData === 'function') {
+        scheduleCloudSave(window.__getAppData());
+      }
+    });
+
+    window.addEventListener('offline', () => emit({ online: false }));
+  </script>
+
 </body>
 </html>

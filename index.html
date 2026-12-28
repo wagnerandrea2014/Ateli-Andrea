@@ -921,6 +921,21 @@
             <input id="pedido-data-conclusao" type="date" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
           </div>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Hora de entrega</label>
+            <input id="pedido-hora-entrega" type="time" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Avisar no app</label>
+            <select id="pedido-aviso-prazo" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
+              <option value="padrao">Véspera 18h + dia 8h</option>
+              <option value="2h">2h antes da entrega</option>
+              <option value="1h">1h antes da entrega</option>
+              <option value="nenhum">Sem aviso</option>
+            </select>
+          </div>
+        </div>
         <div>
           <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Status *</label>
           <select id="pedido-status" required onchange="togglePagamentoSection()" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
@@ -1234,6 +1249,7 @@
       localStorage.setItem(STORAGE_KEY_LAST_LOCAL_CHANGE, Date.now().toString());
       localStorage.setItem(STORAGE_KEY_DIRTY, '1');
       if (typeof window.__markLocalDirty === 'function') window.__markLocalDirty();
+      enviarPrazosParaApp();
     }
 
     // ==================== API NUVEM ====================
@@ -1264,6 +1280,7 @@
       }
 
       renderAll();
+      enviarPrazosParaApp();
 
       if (migrated && typeof window.__persistLocalToCloud === 'function') {
         window.__persistLocalToCloud();
@@ -2109,6 +2126,8 @@
       document.getElementById('pedido-itens').innerHTML = '';
       document.getElementById('modal-pedido-title').textContent = 'Novo Pedido';
       document.getElementById('pedido-data-solicitacao').value = getHojeISO();
+      document.getElementById('pedido-hora-entrega').value = '';
+      document.getElementById('pedido-aviso-prazo').value = 'padrao';
       document.getElementById('pedido-pago').checked = false;
       document.getElementById('pedido-data-pagamento-wrapper').classList.add('hidden');
       togglePagamentoSection();
@@ -2119,6 +2138,8 @@
         document.getElementById('pedido-cliente').value = pedido.cliente || '';
         document.getElementById('pedido-data-solicitacao').value = pedido.dataSolicitacao || getHojeISO();
         document.getElementById('pedido-data-conclusao').value = pedido.dataConclusao || '';
+        document.getElementById('pedido-hora-entrega').value = pedido.horaEntrega || '';
+        document.getElementById('pedido-aviso-prazo').value = pedido.avisoPrazo || 'padrao';
         document.getElementById('pedido-status').value = pedido.status || 'Pendente';
         document.getElementById('pedido-obs').value = pedido.obs || '';
         document.getElementById('pedido-pago').checked = !!pedido.pago;
@@ -2235,6 +2256,8 @@
       const cliente = document.getElementById('pedido-cliente').value.trim();
       const dataSolicitacao = document.getElementById('pedido-data-solicitacao').value;
       const dataConclusao = document.getElementById('pedido-data-conclusao').value;
+      const horaEntrega = document.getElementById('pedido-hora-entrega').value || '';
+      const avisoPrazo = document.getElementById('pedido-aviso-prazo').value || 'padrao';
       const status = document.getElementById('pedido-status').value;
       const obs = document.getElementById('pedido-obs').value.trim();
       const pago = document.getElementById('pedido-pago').checked;
@@ -2257,12 +2280,12 @@
       if (id) {
         const idx = pedidos.findIndex(p => p.id === id);
         if (idx >= 0) {
-          pedidos[idx] = { ...pedidos[idx], cliente, itens, valor: valorTotal, dataSolicitacao, dataConclusao, status, obs, pago, dataPagamento };
+          pedidos[idx] = { ...pedidos[idx], cliente, itens, valor: valorTotal, dataSolicitacao, dataConclusao, horaEntrega, avisoPrazo, status, obs, pago, dataPagamento };
         }
       } else {
         pedidos.push({
           id: 'ped-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-          cliente, itens, valor: valorTotal, dataSolicitacao, dataConclusao, status, obs, pago, dataPagamento
+          cliente, itens, valor: valorTotal, dataSolicitacao, dataConclusao, horaEntrega, avisoPrazo, status, obs, pago, dataPagamento
         });
       }
 
@@ -2745,6 +2768,68 @@
       });
     }
 
+
+    // ==================== NOTIFICAÇÕES DE PRAZO (app Kodular) ====================
+    let __prazosTimer = null;
+    let __ultimoPayloadPrazos = '';
+
+    function montarNotificacoesPrazo() {
+      const agora = new Date();
+      const lista = [];
+      const pad = n => String(n).padStart(2, '0');
+      // Código numérico estável por aviso (RequestCode do alarme no app):
+      // hash djb2 do id do pedido + sufixo, sempre entre 100000 e 999999.
+      const codigoAviso = id => {
+        let h = 5381;
+        for (let i = 0; i < id.length; i++) h = ((h << 5) + h + id.charCodeAt(i)) >>> 0;
+        return 100000 + (h % 900000);
+      };
+
+      (pedidos || []).forEach(p => {
+        if (!p || p.status === 'Concluído' || !p.dataConclusao) return;
+        const aviso = p.avisoPrazo || 'padrao';
+        if (aviso === 'nenhum') return;
+        const [ano, mes, dia] = p.dataConclusao.split('-').map(Number);
+        if (!ano || !mes || !dia) return;
+        const horaEntrega = /^\d{2}:\d{2}$/.test(p.horaEntrega || '') ? p.horaEntrega : '';
+        const [hh, mm] = horaEntrega ? horaEntrega.split(':').map(Number) : [0, 0];
+        const entrega = new Date(ano, mes - 1, dia, hh, mm, 0, 0);
+        const servicosTxt = (p.itens || []).map(i => i.servicoNome).filter(Boolean).join(', ');
+        const prazoTxt = `prazo ${pad(dia)}/${pad(mes)}${horaEntrega ? ` às ${horaEntrega}` : ''}`;
+        const texto = `${p.cliente || 'Cliente'}${servicosTxt ? ` — ${servicosTxt}` : ''} · ${prazoTxt}`;
+
+        // Protocolo com o app (Kodular): cada aviso é [codigo, millis, titulo, texto]
+        const adicionar = (sufixo, titulo, quando) => {
+          if (quando.getTime() > agora.getTime() + 30000) {
+            lista.push([codigoAviso(`${p.id}-${sufixo}`), quando.getTime(), titulo, texto]);
+          }
+        };
+
+        if ((aviso === '2h' || aviso === '1h') && horaEntrega) {
+          const horasAntes = aviso === '2h' ? 2 : 1;
+          adicionar('antes', `Entrega em ${horasAntes}h`, new Date(entrega.getTime() - horasAntes * 3600000));
+        } else {
+          // padrão (também usado quando 2h/1h foi escolhido sem hora de entrega)
+          adicionar('vespera', 'Entrega amanhã', new Date(ano, mes - 1, dia - 1, 18, 0, 0, 0));
+          adicionar('dia', 'Entrega hoje', new Date(ano, mes - 1, dia, 8, 0, 0, 0));
+        }
+      });
+
+      return lista.sort((a, b) => a[1] - b[1]);
+    }
+
+    function enviarPrazosParaApp() {
+      const ponte = window.Kodular || window.AppInventor;
+      if (!ponte || typeof ponte.setWebViewString !== 'function') return;
+      clearTimeout(__prazosTimer);
+      __prazosTimer = setTimeout(() => {
+        const payload = JSON.stringify(montarNotificacoesPrazo());
+        if (payload === __ultimoPayloadPrazos) return;
+        __ultimoPayloadPrazos = payload;
+        ponte.setWebViewString('PRAZOS::' + payload);
+      }, 800);
+    }
+
     // ==================== INIT ====================
     document.addEventListener('DOMContentLoaded', () => {
       loadData();
@@ -2752,6 +2837,7 @@
       document.querySelectorAll('#toggle-autosync-desktop, #toggle-autosync-relatorios').forEach(el => el.checked = autoSyncEnabled);
       refreshCloudUI();
       renderAll();
+      enviarPrazosParaApp();
       navigate('dashboard');
 
       // fecha modais com ESC

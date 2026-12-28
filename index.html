@@ -1234,7 +1234,6 @@
       localStorage.setItem(STORAGE_KEY_LAST_LOCAL_CHANGE, Date.now().toString());
       localStorage.setItem(STORAGE_KEY_DIRTY, '1');
       if (typeof window.__markLocalDirty === 'function') window.__markLocalDirty();
-      refreshCloudUI();
     }
 
     // ==================== API NUVEM ====================
@@ -1265,7 +1264,6 @@
       }
 
       renderAll();
-      refreshCloudUI();
 
       if (migrated && typeof window.__persistLocalToCloud === 'function') {
         window.__persistLocalToCloud();
@@ -1308,7 +1306,6 @@
       document.querySelectorAll('#toggle-autosync-desktop, #toggle-autosync-relatorios').forEach(el => el.checked = autoSyncEnabled);
       if (typeof window.__setAutoSyncEnabled === 'function') window.__setAutoSyncEnabled(autoSyncEnabled);
       showToast(autoSyncEnabled ? 'Auto-sync 20s ativado.' : 'Auto-sync pausado (modo manual).', 'info');
-      refreshCloudUI();
     };
 
     // ==================== CLOUD UI ====================
@@ -1460,7 +1457,9 @@
       } else if (e.key === STORAGE_KEY_AUTO_SYNC) {
         autoSyncEnabled = e.newValue !== '0';
         document.querySelectorAll('#toggle-autosync-desktop, #toggle-autosync-relatorios').forEach(el => el.checked = autoSyncEnabled);
-        refreshCloudUI();
+        if (typeof window.__setAutoSyncEnabled === 'function') {
+          window.__setAutoSyncEnabled(autoSyncEnabled);
+        }
       }
     });
 
@@ -2094,7 +2093,6 @@
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-message').textContent = message;
       const btn = document.getElementById('confirm-btn-ok');
-      // remove listeners antigos clonando
       const clone = btn.cloneNode(true);
       btn.parentNode.replaceChild(clone, btn);
       clone.addEventListener('click', () => {
@@ -2168,7 +2166,6 @@
         const sel = div.querySelector('.item-servico');
         const val = div.querySelector('.item-valor');
         sel.value = item.servicoNome || '';
-        // se o serviço não está no select, adiciona como opção
         if (item.servicoNome && ![...sel.options].some(o => o.value === item.servicoNome)) {
           const opt = document.createElement('option');
           opt.value = item.servicoNome;
@@ -2760,6 +2757,377 @@
           if (e.target === el) el.classList.add('hidden');
         });
       });
+    });
+  </script>
+
+  <!-- ==================== SCRIPT NUVEM (Firebase + Auto-Sync 20s) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, getDocFromServer, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA82JdAU7RdXdlZErGUST5PQVXzd7z6k28",
+      authDomain: "atelie-andrea.firebaseapp.com",
+      projectId: "atelie-andrea",
+      storageBucket: "atelie-andrea.firebasestorage.app",
+      messagingSenderId: "593502376318",
+      appId: "1:593502376318:web:0b1776128c4960ab48e32f",
+      measurementId: "G-Q5HEEFR3WB"
+    };
+
+    const LOCAL_TS_KEY = 'ateliepro_lastLocalChange';
+    const DIRTY_KEY = 'ateliepro_dirty';
+    const AUTO_SYNC_KEY = 'ateliepro_autoSyncEnabled';
+    const LAST_SYNC_KEY = 'ateliepro_lastCloudSync';
+    const AUTO_SYNC_INTERVAL_SEC = 20;
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    let autoSyncEnabled = localStorage.getItem(AUTO_SYNC_KEY) !== '0';
+    let isDirty = localStorage.getItem(DIRTY_KEY) === '1';
+    let localChangeSeq = isDirty ? 1 : 0;
+    let countdownSec = AUTO_SYNC_INTERVAL_SEC;
+    let userDocRef = null;
+    let inFlightWritePromise = null;
+    let isPulling = false;
+    let queuedWrite = false;
+    let queuedManualReason = null;
+    let unsubscribeSnapshot = null;
+    let autoSyncTicker = null;
+    let initialized = false;
+    let lastOwnWriteId = null;
+    let lastAppliedCloudTs = 0;
+
+    const savedLastSync = localStorage.getItem(LAST_SYNC_KEY);
+    const cloudState = {
+      ready: false,
+      online: navigator.onLine,
+      saving: false,
+      downloading: false,
+      dirty: isDirty,
+      autoSyncEnabled,
+      countdown: countdownSec,
+      lastSync: savedLastSync ? new Date(savedLastSync) : null,
+      error: null,
+      uid: null,
+    };
+
+    function emit(patch = {}) {
+      Object.assign(cloudState, patch);
+      window.dispatchEvent(new CustomEvent('cloud-status', { detail: { ...cloudState } }));
+    }
+
+    function notifyToast(msg, type = 'success') {
+      if (typeof window.__showToast === 'function') window.__showToast(msg, type);
+    }
+
+    function formatHoraCurta(d) {
+      if (!d || isNaN(d.getTime())) return '';
+      return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    // ==================== ENVIO PARA NUVEM ====================
+    async function uploadToCloudNow(reason = 'manual') {
+      const isManual = reason === 'manual';
+      if (!userDocRef) {
+        if (isManual) notifyToast('Aguardando conexão com o Firebase...', 'info');
+        return false;
+      }
+      if (!navigator.onLine) {
+        emit({ online: false });
+        if (isManual) notifyToast('Sem internet. Alterações salvas no aparelho.', 'error');
+        return false;
+      }
+      if (inFlightWritePromise) {
+        queuedWrite = true;
+        if (isManual) queuedManualReason = 'manual';
+        return inFlightWritePromise;
+      }
+
+      const writeRev = localChangeSeq;
+      const payload = typeof window.__getAppData === 'function'
+        ? window.__getAppData()
+        : { servicos: [], pedidos: [], materiais: [], saques: [] };
+      const writeId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const nowMs = Date.now();
+
+      emit({ saving: true, error: null });
+
+      inFlightWritePromise = (async () => {
+        try {
+          await setDoc(userDocRef, {
+            servicos: payload.servicos || [],
+            pedidos: payload.pedidos || [],
+            materiais: payload.materiais || [],
+            saques: payload.saques || [],
+            updatedAt: serverTimestamp(),
+            clientUpdatedAt: nowMs,
+            clientWriteId: writeId,
+            lastSyncReason: reason,
+            schemaVersion: 3,
+          }, { merge: true });
+
+          lastOwnWriteId = writeId;
+          const savedDate = new Date();
+          localStorage.setItem(LAST_SYNC_KEY, savedDate.toISOString());
+
+          if (localChangeSeq === writeRev) {
+            isDirty = false;
+            localStorage.setItem(DIRTY_KEY, '0');
+            localStorage.setItem(LOCAL_TS_KEY, String(nowMs));
+          } else {
+            isDirty = true;
+            localStorage.setItem(DIRTY_KEY, '1');
+          }
+
+          countdownSec = AUTO_SYNC_INTERVAL_SEC;
+          emit({ saving: false, dirty: isDirty, lastSync: savedDate, countdown: countdownSec, error: null });
+
+          if (isManual) {
+            notifyToast(`Enviado para a nuvem (${formatHoraCurta(savedDate)})!`, 'success');
+          }
+          return true;
+        } catch (err) {
+          console.error('[cloud] falha ao salvar:', err);
+          emit({ saving: false, dirty: isDirty, error: err?.message || 'Falha ao salvar' });
+          if (isManual) {
+            notifyToast('Erro ao enviar para a nuvem. Dados salvos localmente.', 'error');
+          }
+          return false;
+        } finally {
+          inFlightWritePromise = null;
+          if (queuedWrite) {
+            const nextReason = queuedManualReason || 'auto-20s';
+            queuedWrite = false;
+            queuedManualReason = null;
+            uploadToCloudNow(nextReason);
+          }
+        }
+      })();
+
+      return inFlightWritePromise;
+    }
+
+    // ==================== DOWNLOAD DO ÚLTIMO SALVAMENTO ====================
+    async function pullFromCloudNow(reason = 'manual', { silentIfUnchanged = false, isInitial = false } = {}) {
+      const isManual = reason === 'manual';
+      if (!userDocRef) {
+        if (isManual) notifyToast('Aguardando conexão com o Firebase...', 'info');
+        return false;
+      }
+      if (!navigator.onLine) {
+        emit({ online: false });
+        if (isManual) notifyToast('Sem internet para baixar da nuvem.', 'error');
+        return false;
+      }
+      if (isPulling) return false;
+      if (inFlightWritePromise) {
+        try { await inFlightWritePromise; } catch {}
+      }
+
+      isPulling = true;
+      if (isManual || isInitial) emit({ downloading: true, error: null });
+
+      try {
+        let snap;
+        try {
+          snap = await getDocFromServer(userDocRef);
+        } catch (serverErr) {
+          if (isInitial) snap = await getDoc(userDocRef);
+          else throw serverErr;
+        }
+
+        if (!snap.exists()) {
+          if (isInitial) {
+            await uploadToCloudNow('init');
+          } else if (isManual) {
+            notifyToast('Nenhum backup na nuvem ainda. Enviando dados atuais...', 'info');
+            await uploadToCloudNow('manual');
+          }
+          return true;
+        }
+
+        const cloudData = snap.data();
+        const cloudTs = cloudData.updatedAt?.toDate?.()?.getTime() || Number(cloudData.clientUpdatedAt || 0);
+        const localDirty = isDirty || localStorage.getItem(DIRTY_KEY) === '1';
+        const localTs = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
+
+        const normalizedData = {
+          servicos: cloudData.servicos || [],
+          pedidos: cloudData.pedidos || [],
+          materiais: cloudData.materiais || [],
+          saques: cloudData.saques || [],
+        };
+
+        if (isInitial) {
+          if (localDirty && localTs > cloudTs) {
+            isDirty = true;
+            emit({ downloading: false, dirty: true, ready: true });
+            await uploadToCloudNow('init-flush');
+            notifyToast('Alterações pendentes enviadas para a nuvem!', 'info');
+            return true;
+          }
+
+          if (typeof window.__applyCloudData === 'function') {
+            window.__applyCloudData(normalizedData, cloudTs);
+          }
+          isDirty = false;
+          if (cloudTs) lastAppliedCloudTs = Math.max(lastAppliedCloudTs, cloudTs);
+          const syncedDate = cloudTs ? new Date(cloudTs) : new Date();
+          localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
+          countdownSec = AUTO_SYNC_INTERVAL_SEC;
+          emit({ downloading: false, dirty: false, lastSync: syncedDate, countdown: countdownSec, ready: true, error: null });
+          notifyToast(`Último salvamento baixado (${formatHoraCurta(syncedDate)})!`, 'success');
+          return true;
+        }
+
+        if (isManual) {
+          if (typeof window.__applyCloudData === 'function') {
+            window.__applyCloudData(normalizedData, cloudTs);
+          }
+          isDirty = false;
+          if (cloudTs) lastAppliedCloudTs = Math.max(lastAppliedCloudTs, cloudTs);
+          const syncedDate = cloudTs ? new Date(cloudTs) : new Date();
+          localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
+          countdownSec = AUTO_SYNC_INTERVAL_SEC;
+          emit({ downloading: false, dirty: false, lastSync: syncedDate, countdown: countdownSec, error: null });
+          notifyToast(`Último salvamento baixado (${formatHoraCurta(syncedDate)})!`, 'success');
+          return true;
+        }
+
+        if (!localDirty && cloudTs > lastAppliedCloudTs && cloudData.clientWriteId !== lastOwnWriteId) {
+          if (typeof window.__applyCloudData === 'function') {
+            window.__applyCloudData(normalizedData, cloudTs);
+          }
+          lastAppliedCloudTs = cloudTs;
+          const syncedDate = new Date(cloudTs);
+          localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
+          emit({ dirty: false, lastSync: syncedDate, error: null });
+          if (!silentIfUnchanged) notifyToast(`Atualizado da nuvem (${formatHoraCurta(syncedDate)})!`, 'info');
+        } else if (!localDirty && !cloudState.lastSync && cloudTs) {
+          const syncedDate = new Date(cloudTs);
+          localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
+          emit({ lastSync: syncedDate, error: null });
+        }
+
+        return true;
+      } catch (err) {
+        console.error('[cloud] falha ao baixar:', err);
+        emit({
+          downloading: false,
+          ready: true,
+          error: isInitial ? 'Erro ao carregar (modo offline)' : (err?.message || 'Erro ao baixar'),
+        });
+        if (isManual) notifyToast('Erro ao baixar da nuvem.', 'error');
+        return false;
+      } finally {
+        isPulling = false;
+        if (cloudState.downloading) emit({ downloading: false });
+      }
+    }
+
+    // ==================== CICLO AUTO-SYNC 20s ====================
+    function startAutoSyncTicker() {
+      if (autoSyncTicker) clearInterval(autoSyncTicker);
+      autoSyncTicker = setInterval(() => {
+        if (!autoSyncEnabled || !navigator.onLine || !userDocRef) return;
+        if (cloudState.saving || cloudState.downloading) return;
+
+        countdownSec -= 1;
+        if (countdownSec <= 0) {
+          countdownSec = AUTO_SYNC_INTERVAL_SEC;
+          emit({ countdown: countdownSec });
+          if (isDirty) uploadToCloudNow('auto-20s');
+          else pullFromCloudNow('auto-check', { silentIfUnchanged: true });
+        } else {
+          emit({ countdown: countdownSec });
+        }
+      }, 1000);
+    }
+
+    // ==================== PONTE GLOBAL ====================
+    window.__markLocalDirty = () => {
+      localChangeSeq += 1;
+      isDirty = true;
+      emit({ dirty: true, error: null });
+    };
+    window.__cloudSyncNow = () => uploadToCloudNow('manual');
+    window.__cloudPullNow = () => pullFromCloudNow('manual');
+    window.__cloudSaveMigration = () => { if (isDirty) uploadToCloudNow('migration'); };
+    window.__setAutoSyncEnabled = (enabled) => {
+      autoSyncEnabled = !!enabled;
+      countdownSec = AUTO_SYNC_INTERVAL_SEC;
+      emit({ autoSyncEnabled, countdown: countdownSec });
+    };
+
+    // ==================== INICIALIZAÇÃO FIREBASE ====================
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        try { await signInAnonymously(auth); }
+        catch (err) {
+          console.error('[cloud] auth falhou:', err);
+          emit({ error: 'Autenticação indisponível' });
+        }
+        return;
+      }
+
+      if (initialized) return;
+      initialized = true;
+
+      emit({ uid: user.uid });
+      userDocRef = doc(db, 'users', user.uid, 'atelie', 'app');
+
+      await pullFromCloudNow('initial', { isInitial: true });
+      emit({ ready: true });
+      startAutoSyncTicker();
+
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      unsubscribeSnapshot = onSnapshot(userDocRef, (snap) => {
+        if (!snap.exists()) return;
+        if (snap.metadata.hasPendingWrites) return;
+        if (isDirty || inFlightWritePromise || isPulling) return;
+
+        const data = snap.data();
+        if (data.clientWriteId && data.clientWriteId === lastOwnWriteId) return;
+        const cloudTs = data.updatedAt?.toDate?.()?.getTime() || Number(data.clientUpdatedAt || 0);
+        if (cloudTs && cloudTs <= lastAppliedCloudTs) return;
+
+        if (typeof window.__applyCloudData === 'function') {
+          window.__applyCloudData({
+            servicos: data.servicos || [],
+            pedidos: data.pedidos || [],
+            materiais: data.materiais || [],
+            saques: data.saques || [],
+          }, cloudTs);
+        }
+        if (cloudTs) lastAppliedCloudTs = cloudTs;
+        const syncedDate = cloudTs ? new Date(cloudTs) : new Date();
+        localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
+        emit({ dirty: false, lastSync: syncedDate, error: null });
+      }, (err) => console.error('[cloud] erro no listener:', err));
+    });
+
+    // ==================== EVENTOS DE REDE E VISIBILIDADE ====================
+    window.addEventListener('online', () => {
+      emit({ online: true });
+      if (!userDocRef) return;
+      if (isDirty) uploadToCloudNow('online-flush');
+      else pullFromCloudNow('auto-check', { silentIfUnchanged: true });
+    });
+
+    window.addEventListener('offline', () => emit({ online: false }));
+
+    document.addEventListener('visibilitychange', () => {
+      if (!userDocRef || !navigator.onLine) return;
+      if (document.visibilityState === 'hidden' && isDirty) uploadToCloudNow('exit');
+      else if (document.visibilityState === 'visible' && !isDirty) pullFromCloudNow('auto-check', { silentIfUnchanged: true });
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (isDirty && navigator.onLine && userDocRef) uploadToCloudNow('exit');
     });
   </script>
 </body>

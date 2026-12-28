@@ -7,11 +7,9 @@
   <title>AteliêPro — Gestão de Costura</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&display=swap" rel="stylesheet">
-
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -82,13 +80,36 @@
 
     @keyframes cloud-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
+    /* ===== Nota Fiscal — Área de Impressão ===== */
+    #nf-preview { background: #fff; }
+    .nf-doc {
+      background: #fff;
+      color: #1c1917;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .nf-doc h1, .nf-doc h2 { font-family: 'Fraunces', Georgia, serif; }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
       main { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
       .print-shadow-none { box-shadow: none !important; border: 1px solid #e7e5e4 !important; }
       .page-section { display: block !important; }
+
+      /* Esconde tudo, menos o recibo */
+      body.printing-nf * { visibility: hidden; }
+      body.printing-nf #nf-preview, body.printing-nf #nf-preview * { visibility: visible; }
+      body.printing-nf #nf-preview {
+        position: absolute; left: 0; top: 0; width: 100%;
+        padding: 24px !important; border: none !important;
+        box-shadow: none !important;
+      }
+      body.printing-nf #nf-preview .nf-doc {
+        border: none !important; box-shadow: none !important;
+        max-width: 100% !important;
+      }
     }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
     }
@@ -110,7 +131,7 @@
         </div>
       </div>
 
-      <!-- Painel Sincronização & Auto-Sync 20s -->
+      <!-- Painel Sincronização -->
       <div class="mt-4 p-2.5 rounded-xl bg-stone-50/80 border border-stone-200/60 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.12em]">Nuvem</span>
@@ -121,12 +142,12 @@
         </div>
 
         <div class="flex items-center gap-1.5">
-          <button id="btn-sync-now-desktop" type="button" onclick="window.__handleSyncNowClick()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-semibold shadow-soft flex items-center justify-center gap-1.5 transition active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait" title="Salvar e enviar para a nuvem agora">
+          <button id="btn-sync-now-desktop" type="button" onclick="window.__handleSyncNowClick()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-semibold shadow-soft flex items-center justify-center gap-1.5 transition active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait">
             <svg data-role="idle-icon" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>
             <svg data-role="spin-icon" class="w-3.5 h-3.5 shrink-0 animate-spin hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
             <span data-role="btn-label">Enviar p/ nuvem</span>
           </button>
-          <button id="btn-pull-now-desktop" type="button" onclick="window.__handlePullNowClick()" class="w-8 h-[30px] rounded-lg bg-white hover:bg-stone-100 text-stone-600 border border-stone-200 flex items-center justify-center transition active:scale-[0.98] shrink-0 disabled:opacity-60 disabled:cursor-wait" title="Baixar último salvamento da nuvem" aria-label="Baixar último salvamento da nuvem">
+          <button id="btn-pull-now-desktop" type="button" onclick="window.__handlePullNowClick()" class="w-8 h-[30px] rounded-lg bg-white hover:bg-stone-100 text-stone-600 border border-stone-200 flex items-center justify-center transition active:scale-[0.98] shrink-0 disabled:opacity-60 disabled:cursor-wait" title="Baixar último salvamento da nuvem">
             <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -146,12 +167,10 @@
     <nav class="flex-1 px-3 py-2 space-y-1 overflow-y-auto" aria-label="Navegação principal">
       <p class="px-3 pt-2 pb-1 text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em]">Principal</p>
       <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
-        <i data-lucide="layout-dashboard" class="w-[18px] h-[18px] shrink-0"></i>
-        <span>Dashboard</span>
+        <i data-lucide="layout-dashboard" class="w-[18px] h-[18px] shrink-0"></i><span>Dashboard</span>
       </button>
       <button onclick="navigate('pedidos')" data-nav="pedidos" class="nav-btn nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
-        <i data-lucide="clipboard-list" class="w-[18px] h-[18px] shrink-0"></i>
-        <span>Pedidos & Costuras</span>
+        <i data-lucide="clipboard-list" class="w-[18px] h-[18px] shrink-0"></i><span>Pedidos & Costuras</span>
       </button>
       <button onclick="navigate('receber')" data-nav="receber" class="nav-btn nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
         <i data-lucide="hand-coins" class="w-[18px] h-[18px] shrink-0"></i>
@@ -159,18 +178,23 @@
         <span id="nav-receber-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 hidden">0</span>
       </button>
       <button onclick="navigate('materiais')" data-nav="materiais" class="nav-btn nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
-        <i data-lucide="spool" class="w-[18px] h-[18px] shrink-0"></i>
-        <span>Materiais</span>
+        <i data-lucide="spool" class="w-[18px] h-[18px] shrink-0"></i><span>Materiais</span>
+      </button>
+      <button onclick="navigate('caixa')" data-nav="caixa" class="nav-btn nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+        <i data-lucide="banknote" class="w-[18px] h-[18px] shrink-0"></i><span>Caixa & Saques</span>
       </button>
 
       <p class="px-3 pt-4 pb-1 text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em]">Análise</p>
       <button onclick="navigate('relatorios')" data-nav="relatorios" class="nav-btn nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
-        <i data-lucide="bar-chart-3" class="w-[18px] h-[18px] shrink-0"></i>
-        <span>Relatórios</span>
+        <i data-lucide="bar-chart-3" class="w-[18px] h-[18px] shrink-0"></i><span>Relatórios</span>
       </button>
       <button onclick="navigate('servicos')" data-nav="servicos" class="nav-btn nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
-        <i data-lucide="tags" class="w-[18px] h-[18px] shrink-0"></i>
-        <span>Tabela de Preços</span>
+        <i data-lucide="tags" class="w-[18px] h-[18px] shrink-0"></i><span>Tabela de Preços</span>
+      </button>
+
+      <p class="px-3 pt-4 pb-1 text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em]">Documentos</p>
+      <button onclick="navigate('notafiscal')" data-nav="notafiscal" class="nav-btn nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all">
+        <i data-lucide="receipt" class="w-[18px] h-[18px] shrink-0"></i><span>Nota Fiscal</span>
       </button>
     </nav>
 
@@ -180,6 +204,9 @@
       </button>
       <button onclick="openMaterialModal()" class="w-full py-2.5 px-4 bg-stone-900 hover:bg-stone-800 text-white rounded-xl font-medium text-sm shadow-soft hover:shadow-card flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
         <i data-lucide="shopping-cart" class="w-4 h-4"></i><span>Novo Gasto</span>
+      </button>
+      <button onclick="openSaqueModal()" class="w-full py-2.5 px-4 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 rounded-xl font-medium text-sm shadow-soft hover:shadow-card flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+        <i data-lucide="banknote" class="w-4 h-4 text-rose-500"></i><span>Sacar do Caixa</span>
       </button>
     </div>
   </aside>
@@ -205,6 +232,9 @@
           <svg data-role="idle-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>
           <svg data-role="spin-icon" class="w-4 h-4 animate-spin hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
         </button>
+        <button onclick="openSaqueModal()" aria-label="Sacar do caixa" title="Sacar do caixa" class="w-8 h-8 rounded-xl bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 flex items-center justify-center shadow-soft active:scale-95 transition">
+          <i data-lucide="banknote" class="w-3.5 h-3.5 text-rose-500"></i>
+        </button>
         <button onclick="openMaterialModal()" aria-label="Novo gasto" class="w-8 h-8 rounded-xl bg-stone-900 hover:bg-stone-800 text-white flex items-center justify-center shadow-soft active:scale-95 transition">
           <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
         </button>
@@ -227,6 +257,9 @@
           <p class="text-sm text-stone-500 mt-1.5">Faturamento confirmado, valores a receber e saúde financeira do ateliê.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
+          <button onclick="openSaqueModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98]">
+            <i data-lucide="banknote" class="w-4 h-4 text-rose-500"></i><span>Sacar</span>
+          </button>
           <button onclick="openMaterialModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98]">
             <i data-lucide="shopping-cart" class="w-4 h-4 text-rose-500"></i><span>Novo Gasto</span>
           </button>
@@ -236,71 +269,59 @@
         </div>
       </div>
 
-      <!-- 5 KPIs: Caixa, A Receber, Em Aberto, Gastos, Lucro -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <div class="card-pattern bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[10px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Faturamento</span>
-            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <i data-lucide="trending-up" class="w-4 h-4"></i>
-            </div>
+            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
           </div>
           <p id="stat-caixa" class="text-xl font-bold text-stone-900 tracking-tight tabular-nums">R$ 0,00</p>
-          <p class="text-[11px] text-emerald-600 font-medium mt-1 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Recebido no caixa
-          </p>
+          <p class="text-[11px] text-emerald-600 font-medium mt-1 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Recebido no caixa</p>
         </div>
+
+        <button onclick="navigate('caixa')" class="text-left card-pattern bg-gradient-to-br from-brand-50 to-white rounded-2xl p-4 border border-brand-200/70 shadow-card hover:shadow-card transition print-shadow-none" title="Ver caixa e saques">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] font-semibold text-brand-700 uppercase tracking-[0.1em]">Saldo em Caixa</span>
+            <div class="w-8 h-8 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center"><i data-lucide="banknote" class="w-4 h-4"></i></div>
+          </div>
+          <p id="stat-saldo-caixa" class="text-xl font-bold text-brand-700 tracking-tight tabular-nums">R$ 0,00</p>
+          <p class="text-[11px] text-brand-600 font-medium mt-1 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span> Disponível após saques</p>
+        </button>
 
         <button onclick="navigate('receber')" class="text-left card-pattern bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card hover:shadow-card transition print-shadow-none relative group" title="Ver serviços aguardando pagamento">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[10px] font-semibold text-stone-500 uppercase tracking-[0.1em]">A Receber</span>
-            <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:bg-sky-100 transition">
-              <i data-lucide="hand-coins" class="w-4 h-4"></i>
-            </div>
+            <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:bg-sky-100 transition"><i data-lucide="hand-coins" class="w-4 h-4"></i></div>
           </div>
           <p id="stat-receber-valor" class="text-xl font-bold text-sky-700 tracking-tight tabular-nums">R$ 0,00</p>
-          <p class="text-[11px] text-sky-600 font-medium mt-1 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-            <span id="stat-receber-count">0 pedidos</span> · aguardando
-          </p>
+          <p class="text-[11px] text-sky-600 font-medium mt-1 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span><span id="stat-receber-count">0 pedidos</span> · aguardando</p>
         </button>
 
         <div class="card-pattern bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[10px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Em Aberto</span>
-            <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <i data-lucide="clock" class="w-4 h-4"></i>
-            </div>
+            <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="clock" class="w-4 h-4"></i></div>
           </div>
           <p id="stat-abertos" class="text-xl font-bold text-stone-900 tracking-tight tabular-nums">0</p>
-          <p class="text-[11px] text-amber-600 font-medium mt-1 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Pendente + Andamento
-          </p>
+          <p class="text-[11px] text-amber-600 font-medium mt-1 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Pendente + Andamento</p>
         </div>
 
         <div class="card-pattern bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[10px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Gastos</span>
-            <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-              <i data-lucide="trending-down" class="w-4 h-4"></i>
-            </div>
+            <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="trending-down" class="w-4 h-4"></i></div>
           </div>
           <p id="stat-gastos" class="text-xl font-bold text-stone-900 tracking-tight tabular-nums">R$ 0,00</p>
-          <p id="stat-gastos-qtd" class="text-[11px] text-rose-600 font-medium mt-1 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> 0 compras
-          </p>
+          <p id="stat-gastos-qtd" class="text-[11px] text-rose-600 font-medium mt-1 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> 0 compras</p>
         </div>
 
         <div class="card-pattern bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[10px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Lucro</span>
-            <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
-              <i data-lucide="wallet" class="w-4 h-4"></i>
-            </div>
+            <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></div>
           </div>
           <p id="stat-lucro" class="text-xl font-bold text-brand-600 tracking-tight tabular-nums">R$ 0,00</p>
-          <p class="text-[11px] text-stone-400 font-medium mt-1">Caixa − Gastos</p>
+          <p class="text-[11px] text-stone-400 font-medium mt-1">Faturamento − Gastos</p>
         </div>
       </div>
 
@@ -311,22 +332,16 @@
               <h3 class="font-display font-bold text-stone-900 text-lg tracking-tight">Serviços mais solicitados</h3>
               <p class="text-xs text-stone-500 mt-0.5">Distribuição por tipo de costura</p>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-500 flex items-center justify-center">
-              <i data-lucide="pie-chart" class="w-4 h-4"></i>
-            </div>
+            <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-500 flex items-center justify-center"><i data-lucide="pie-chart" class="w-4 h-4"></i></div>
           </div>
-          <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
-            <canvas id="servicosChart"></canvas>
-          </div>
+          <div class="relative flex-1 min-h-[260px] flex items-center justify-center"><canvas id="servicosChart"></canvas></div>
         </div>
 
         <div class="lg:col-span-7 space-y-6">
           <div class="bg-white rounded-2xl p-6 border border-stone-200/70 shadow-card">
             <div class="flex items-center justify-between mb-4">
               <h3 class="font-display font-bold text-stone-900 text-lg tracking-tight">Últimos pedidos</h3>
-              <button onclick="navigate('pedidos')" class="text-xs font-semibold text-brand-600 hover:text-brand-800 transition inline-flex items-center gap-1">
-                Ver todos <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-              </button>
+              <button onclick="navigate('pedidos')" class="text-xs font-semibold text-brand-600 hover:text-brand-800 transition inline-flex items-center gap-1">Ver todos <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
             </div>
             <div id="dash-ultimos-pedidos" class="divide-y divide-stone-100 text-sm"></div>
           </div>
@@ -334,9 +349,7 @@
           <div class="bg-white rounded-2xl p-6 border border-stone-200/70 shadow-card">
             <div class="flex items-center justify-between mb-4">
               <h3 class="font-display font-bold text-stone-900 text-lg tracking-tight">Últimos gastos</h3>
-              <button onclick="navigate('materiais')" class="text-xs font-semibold text-brand-600 hover:text-brand-800 transition inline-flex items-center gap-1">
-                Ver todos <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-              </button>
+              <button onclick="navigate('materiais')" class="text-xs font-semibold text-brand-600 hover:text-brand-800 transition inline-flex items-center gap-1">Ver todos <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
             </div>
             <div id="dash-ultimos-materiais" class="divide-y divide-stone-100 text-sm"></div>
           </div>
@@ -387,7 +400,7 @@
             <thead class="bg-stone-50/70 border-b border-stone-200/70 text-[11px] font-semibold text-stone-500 uppercase tracking-[0.08em]">
               <tr>
                 <th class="py-3.5 px-5">Cliente</th>
-                <th class="py-3.5 px-4">Serviço</th>
+                <th class="py-3.5 px-4">Serviços</th>
                 <th class="py-3.5 px-4">Solicitação</th>
                 <th class="py-3.5 px-4">Conclusão</th>
                 <th class="py-3.5 px-4 text-right">Valor</th>
@@ -403,9 +416,7 @@
       <div id="pedidos-cards-mobile" class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:hidden"></div>
 
       <div id="pedidos-empty" class="hidden bg-white rounded-2xl p-12 border border-stone-200/70 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-4">
-          <i data-lucide="inbox" class="w-6 h-6"></i>
-        </div>
+        <div class="w-14 h-14 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-4"><i data-lucide="inbox" class="w-6 h-6"></i></div>
         <h3 class="font-semibold text-stone-800">Nenhum pedido encontrado</h3>
         <p class="text-sm text-stone-400 mt-1">Tente ajustar os filtros ou adicione um novo pedido.</p>
       </div>
@@ -425,9 +436,7 @@
         <div class="card-pattern bg-gradient-to-br from-sky-50 to-white rounded-2xl p-5 border border-sky-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[11px] font-semibold text-sky-700 uppercase tracking-[0.1em]">Total a receber</span>
-            <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
-              <i data-lucide="hand-coins" class="w-4 h-4"></i>
-            </div>
+            <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center"><i data-lucide="hand-coins" class="w-4 h-4"></i></div>
           </div>
           <p id="receber-total" class="text-2xl font-bold text-sky-700 tracking-tight tabular-nums">R$ 0,00</p>
           <p class="text-xs text-sky-600 font-medium mt-1.5">Aguardando recebimento</p>
@@ -436,9 +445,7 @@
         <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Pendências</span>
-            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <i data-lucide="list-checks" class="w-4 h-4"></i>
-            </div>
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="list-checks" class="w-4 h-4"></i></div>
           </div>
           <p id="receber-count" class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">0</p>
           <p class="text-xs text-stone-400 mt-1.5">Pedidos aguardando</p>
@@ -447,9 +454,7 @@
         <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Mais antigo</span>
-            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-              <i data-lucide="hourglass" class="w-4 h-4"></i>
-            </div>
+            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="hourglass" class="w-4 h-4"></i></div>
           </div>
           <p id="receber-mais-antigo" class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">—</p>
           <p id="receber-mais-antigo-cliente" class="text-xs text-stone-400 mt-1.5 truncate">Nada pendente</p>
@@ -462,7 +467,7 @@
             <thead class="bg-stone-50/70 border-b border-stone-200/70 text-[11px] font-semibold text-stone-500 uppercase tracking-[0.08em]">
               <tr>
                 <th class="py-3.5 px-5">Cliente</th>
-                <th class="py-3.5 px-4">Serviço</th>
+                <th class="py-3.5 px-4">Serviços</th>
                 <th class="py-3.5 px-4">Concluído em</th>
                 <th class="py-3.5 px-4 text-center">Aguardando</th>
                 <th class="py-3.5 px-4 text-right">Valor</th>
@@ -477,9 +482,7 @@
       <div id="receber-cards-mobile" class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:hidden"></div>
 
       <div id="receber-empty" class="hidden bg-white rounded-2xl p-12 border border-stone-200/70 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4">
-          <i data-lucide="party-popper" class="w-6 h-6"></i>
-        </div>
+        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4"><i data-lucide="party-popper" class="w-6 h-6"></i></div>
         <h3 class="font-display font-bold text-stone-800 text-lg tracking-tight">Tudo em dia!</h3>
         <p class="text-sm text-stone-400 mt-1">Nenhum pagamento pendente no momento.</p>
       </div>
@@ -534,12 +537,9 @@
           <div class="md:col-span-5">
             <select id="mat-filter-categoria" onchange="renderMateriais()" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
               <option value="Todas">Todas as categorias</option>
-              <option value="Linhas">Linhas</option>
-              <option value="Agulhas">Agulhas</option>
-              <option value="Aviamentos">Aviamentos</option>
-              <option value="Tecidos">Tecidos</option>
-              <option value="Ferramentas">Ferramentas</option>
-              <option value="Embalagens">Embalagens</option>
+              <option value="Linhas">Linhas</option><option value="Agulhas">Agulhas</option>
+              <option value="Aviamentos">Aviamentos</option><option value="Tecidos">Tecidos</option>
+              <option value="Ferramentas">Ferramentas</option><option value="Embalagens">Embalagens</option>
               <option value="Outros">Outros</option>
             </select>
           </div>
@@ -568,11 +568,74 @@
       <div id="materiais-cards-mobile" class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:hidden"></div>
 
       <div id="materiais-empty" class="hidden bg-white rounded-2xl p-12 border border-stone-200/70 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-4">
-          <i data-lucide="package-x" class="w-6 h-6"></i>
-        </div>
+        <div class="w-14 h-14 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-4"><i data-lucide="package-x" class="w-6 h-6"></i></div>
         <h3 class="font-semibold text-stone-800">Nenhum gasto encontrado</h3>
         <p class="text-sm text-stone-400 mt-1">Tente ajustar os filtros ou registre uma nova compra.</p>
+      </div>
+    </section>
+
+    <!-- ==================== CAIXA ==================== -->
+    <section id="page-caixa" class="page-section hidden space-y-5 animate-fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <p class="text-[11px] font-semibold text-brand-600 uppercase tracking-[0.14em] mb-1.5">Financeiro</p>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">Caixa & Saques</h2>
+          <p class="text-sm text-stone-500 mt-1.5">Controle o dinheiro que entrou, o que foi sacado e o saldo disponível.</p>
+        </div>
+        <button onclick="openSaqueModal()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-soft hover:shadow-card transition active:scale-[0.98] no-print">
+          <i data-lucide="banknote" class="w-4 h-4"></i><span>Sacar do Caixa</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Faturamento</span>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></div>
+          </div>
+          <p id="caixa-faturamento" class="text-2xl font-bold text-stone-900 tracking-tight tabular-nums">R$ 0,00</p>
+          <p class="text-xs text-emerald-600 font-medium mt-1.5">Total recebido</p>
+        </div>
+        <div class="card-pattern bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card print-shadow-none">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-[0.1em]">Total sacado</span>
+            <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="banknote" class="w-4 h-4"></i></div>
+          </div>
+          <p id="caixa-saques" class="text-2xl font-bold text-rose-600 tracking-tight tabular-nums">R$ 0,00</p>
+          <p class="text-xs text-stone-400 mt-1.5">Retiradas do caixa</p>
+        </div>
+        <div class="card-pattern bg-gradient-to-br from-brand-50 to-white rounded-2xl p-5 border border-brand-200/70 shadow-card print-shadow-none">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] font-semibold text-brand-700 uppercase tracking-[0.1em]">Saldo em caixa</span>
+            <div class="w-9 h-9 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></div>
+          </div>
+          <p id="caixa-saldo" class="text-2xl font-bold text-brand-700 tracking-tight tabular-nums">R$ 0,00</p>
+          <p class="text-xs text-brand-600 font-medium mt-1.5">Disponível para saque</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-stone-200/70 shadow-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+          <h3 class="font-display font-bold text-stone-900 tracking-tight">Histórico de saques</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-stone-50/70 border-b border-stone-200/70 text-[11px] font-semibold text-stone-500 uppercase tracking-[0.08em]">
+              <tr>
+                <th class="py-3.5 px-5">Data</th>
+                <th class="py-3.5 px-4">Descrição</th>
+                <th class="py-3.5 px-4 text-right">Valor</th>
+                <th class="py-3.5 px-5 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="saques-tbody" class="divide-y divide-stone-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="saques-empty" class="hidden p-12 text-center">
+          <div class="w-14 h-14 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-4"><i data-lucide="banknote" class="w-6 h-6"></i></div>
+          <h3 class="font-semibold text-stone-800">Nenhum saque registrado</h3>
+          <p class="text-sm text-stone-400 mt-1">Os saques aparecerão aqui.</p>
+        </div>
       </div>
     </section>
 
@@ -652,7 +715,6 @@
           </div>
         </div>
 
-        <!-- Painel de controle da nuvem -->
         <div class="bg-stone-50/80 border border-stone-200/70 rounded-xl p-4 mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
@@ -673,8 +735,7 @@
               <span data-role="btn-label">Enviar para nuvem</span>
             </button>
             <button id="btn-pull-now-relatorios" type="button" onclick="window.__handlePullNowClick()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait">
-              <i data-lucide="cloud-download" class="w-4 h-4"></i>
-              <span>Baixar último</span>
+              <i data-lucide="cloud-download" class="w-4 h-4"></i><span>Baixar último</span>
             </button>
           </div>
         </div>
@@ -724,29 +785,94 @@
       </div>
     </section>
 
+    <!-- ==================== NOTA FISCAL ==================== -->
+    <section id="page-notafiscal" class="page-section hidden space-y-5 animate-fade-in">
+
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 no-print">
+        <div>
+          <p class="text-[11px] font-semibold text-brand-600 uppercase tracking-[0.14em] mb-1.5">Documentos</p>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">Nota Fiscal / Recibo</h2>
+          <p class="text-sm text-stone-500 mt-1.5">Selecione um pedido para gerar o recibo do cliente com descrição do serviço e valor total.</p>
+        </div>
+      </div>
+
+      <!-- Formulário de geração -->
+      <div class="no-print bg-white rounded-2xl p-5 border border-stone-200/70 shadow-card space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-7">
+            <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Pedido *</label>
+            <select id="nf-pedido" onchange="renderNotaFiscal()" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
+              <option value="">— Selecione um pedido —</option>
+            </select>
+          </div>
+          <div class="md:col-span-5">
+            <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Número do recibo</label>
+            <input id="nf-numero" type="text" placeholder="Ex: 2025-001" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Descrição do serviço (opcional — complementa os itens do pedido)</label>
+          <textarea id="nf-descricao" rows="2" placeholder="Ex: Ajuste realizado conforme solicitação da cliente, com acabamento à mão." class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 resize-none transition"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button onclick="renderNotaFiscal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98]">
+            <i data-lucide="file-text" class="w-4 h-4"></i><span>Gerar recibo</span>
+          </button>
+          <button onclick="imprimirNotaFiscal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98]">
+            <i data-lucide="printer" class="w-4 h-4"></i><span>Imprimir / PDF</span>
+          </button>
+          <button onclick="baixarNotaHTML()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98]">
+            <i data-lucide="download" class="w-4 h-4"></i><span>Baixar .html</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Área do recibo -->
+      <div id="nf-preview" class="bg-white rounded-2xl border border-stone-200/70 shadow-card p-6 sm:p-10 print-shadow-none">
+        <!-- Preenchido dinamicamente por renderNotaFiscal() -->
+        <div class="nf-doc max-w-2xl mx-auto" id="nf-doc">
+          <div class="text-center py-16 text-stone-400">
+            <div class="w-16 h-16 rounded-2xl bg-stone-100 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="receipt" class="w-7 h-7"></i>
+            </div>
+            <p class="font-medium text-stone-600">Selecione um pedido acima</p>
+            <p class="text-sm mt-1">O recibo será gerado aqui com nome do cliente, serviços e valor total.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- ==================== NAV MOBILE (6 itens) ==================== -->
-  <nav class="no-print md:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-stone-200/70 z-30 px-1 pb-[env(safe-area-inset-bottom)]" aria-label="Navegação inferior">
-    <div class="flex items-center justify-around py-2">
-      <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn-mobile nav-mobile-item flex-1 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-xl text-[9px] font-semibold transition">
+  <!-- ==================== NAV MOBILE (8 itens) ==================== -->
+  <nav class="no-print md:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-stone-200/70 z-30 px-0.5 pb-[env(safe-area-inset-bottom)]" aria-label="Navegação inferior">
+    <div class="flex items-center justify-around py-2 overflow-x-auto">
+      <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn-mobile nav-mobile-item flex-1 min-w-[44px] flex flex-col items-center gap-0.5 px-0.5 py-1.5 rounded-xl text-[8px] font-semibold transition">
         <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Início</span>
       </button>
-      <button onclick="navigate('pedidos')" data-nav="pedidos" class="nav-btn-mobile nav-mobile-item flex-1 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-xl text-[9px] font-semibold transition">
+      <button onclick="navigate('pedidos')" data-nav="pedidos" class="nav-btn-mobile nav-mobile-item flex-1 min-w-[44px] flex flex-col items-center gap-0.5 px-0.5 py-1.5 rounded-xl text-[8px] font-semibold transition">
         <i data-lucide="clipboard-list" class="w-4 h-4"></i><span>Pedidos</span>
       </button>
-      <button onclick="navigate('receber')" data-nav="receber" class="nav-btn-mobile nav-mobile-item flex-1 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-xl text-[9px] font-semibold transition relative">
+      <button onclick="navigate('receber')" data-nav="receber" class="nav-btn-mobile nav-mobile-item flex-1 min-w-[44px] flex flex-col items-center gap-0.5 px-0.5 py-1.5 rounded-xl text-[8px] font-semibold transition relative">
         <i data-lucide="hand-coins" class="w-4 h-4"></i><span>Receber</span>
-        <span id="nav-receber-badge-mobile" class="absolute top-1 right-1.5 w-4 h-4 rounded-full bg-sky-500 text-white text-[8px] font-bold flex items-center justify-center hidden">0</span>
+        <span id="nav-receber-badge-mobile" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-sky-500 text-white text-[8px] font-bold flex items-center justify-center hidden">0</span>
       </button>
-      <button onclick="navigate('materiais')" data-nav="materiais" class="nav-btn-mobile nav-mobile-item flex-1 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-xl text-[9px] font-semibold transition">
+      <button onclick="navigate('materiais')" data-nav="materiais" class="nav-btn-mobile nav-mobile-item flex-1 min-w-[44px] flex flex-col items-center gap-0.5 px-0.5 py-1.5 rounded-xl text-[8px] font-semibold transition">
         <i data-lucide="spool" class="w-4 h-4"></i><span>Materiais</span>
       </button>
-      <button onclick="navigate('relatorios')" data-nav="relatorios" class="nav-btn-mobile nav-mobile-item flex-1 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-xl text-[9px] font-semibold transition">
+      <button onclick="navigate('caixa')" data-nav="caixa" class="nav-btn-mobile nav-mobile-item flex-1 min-w-[44px] flex flex-col items-center gap-0.5 px-0.5 py-1.5 rounded-xl text-[8px] font-semibold transition">
+        <i data-lucide="banknote" class="w-4 h-4"></i><span>Caixa</span>
+      </button>
+      <button onclick="navigate('relatorios')" data-nav="relatorios" class="nav-btn-mobile nav-mobile-item flex-1 min-w-[44px] flex flex-col items-center gap-0.5 px-0.5 py-1.5 rounded-xl text-[8px] font-semibold transition">
         <i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Relatórios</span>
       </button>
-      <button onclick="navigate('servicos')" data-nav="servicos" class="nav-btn-mobile nav-mobile-item flex-1 flex flex-col items-center gap-0.5 px-1 py-1.5 rounded-xl text-[9px] font-semibold transition">
+      <button onclick="navigate('servicos')" data-nav="servicos" class="nav-btn-mobile nav-mobile-item flex-1 min-w-[44px] flex flex-col items-center gap-0.5 px-0.5 py-1.5 rounded-xl text-[8px] font-semibold transition">
         <i data-lucide="tags" class="w-4 h-4"></i><span>Preços</span>
+      </button>
+      <button onclick="navigate('notafiscal')" data-nav="notafiscal" class="nav-btn-mobile nav-mobile-item flex-1 min-w-[44px] flex flex-col items-center gap-0.5 px-0.5 py-1.5 rounded-xl text-[8px] font-semibold transition">
+        <i data-lucide="receipt" class="w-4 h-4"></i><span>Nota</span>
       </button>
     </div>
   </nav>
@@ -770,16 +896,21 @@
           <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Cliente *</label>
           <input id="pedido-cliente" type="text" required placeholder="Ex: Maria Oliveira" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Tipo de serviço *</label>
-            <select id="pedido-servico" required onchange="preencherValorPadrao()" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition"></select>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em]">Serviços *</label>
+            <button type="button" onclick="adicionarItemPedido()" class="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-800 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Adicionar serviço
+            </button>
           </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Valor (R$) *</label>
-            <input id="pedido-valor" type="number" step="0.01" min="0" required placeholder="0,00" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
+          <div id="pedido-itens" class="space-y-2"></div>
+          <div class="flex items-center justify-between mt-3 pt-3 border-t border-stone-100">
+            <span class="text-xs font-semibold text-stone-500 uppercase tracking-[0.08em]">Total</span>
+            <span id="pedido-total-display" class="font-bold text-stone-900 tabular-nums">R$ 0,00</span>
           </div>
         </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Solicitação *</label>
@@ -929,6 +1060,41 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL SAQUE ==================== -->
+  <div id="modal-saque" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="animate-modal-in bg-white rounded-2xl w-full max-w-md shadow-modal border border-stone-200 overflow-hidden">
+      <div class="px-6 py-5 border-b border-stone-100 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="banknote" class="w-5 h-5"></i></div>
+          <div>
+            <h3 id="modal-saque-title" class="font-display text-lg font-bold text-stone-900 tracking-tight">Sacar do Caixa</h3>
+            <p class="text-xs text-stone-500">Registre uma retirada de dinheiro</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-saque')" aria-label="Fechar" class="w-9 h-9 rounded-xl hover:bg-stone-100 text-stone-400 hover:text-stone-700 flex items-center justify-center transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-saque" onsubmit="salvarSaque(event)" class="p-6 space-y-4">
+        <input type="hidden" id="saque-id">
+        <div>
+          <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Valor (R$) *</label>
+          <input id="saque-valor" type="number" step="0.01" min="0.01" required placeholder="0,00" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Data *</label>
+          <input id="saque-data" type="date" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-stone-600 uppercase tracking-[0.08em] mb-1.5">Descrição (opcional)</label>
+          <input id="saque-descricao" type="text" placeholder="Ex: Retirada para despesas pessoais" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition">
+        </div>
+        <div class="flex items-center justify-end gap-2 border-t border-stone-100 -mx-6 px-6 pt-4 mt-6">
+          <button type="button" onclick="closeModal('modal-saque')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white shadow-soft transition active:scale-[0.98]">Salvar saque</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== MODAL CONFIRMAÇÃO ==================== -->
   <div id="modal-confirm" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="animate-modal-in bg-white rounded-2xl w-full max-w-sm shadow-modal border border-stone-200 p-6 text-center">
@@ -952,10 +1118,11 @@
 
   <!-- ==================== SCRIPT PRINCIPAL ==================== -->
   <script>
-    // ==================== STORAGE ====================
+    // ==================== STORAGE KEYS ====================
     const STORAGE_KEY_SERVICOS = 'ateliepro_servicos_v1';
     const STORAGE_KEY_PEDIDOS = 'ateliepro_pedidos_v1';
     const STORAGE_KEY_MATERIAIS = 'ateliepro_materiais_v1';
+    const STORAGE_KEY_SAQUES = 'ateliepro_saques_v1';
     const STORAGE_KEY_LAST_LOCAL_CHANGE = 'ateliepro_lastLocalChange';
     const STORAGE_KEY_DIRTY = 'ateliepro_dirty';
     const STORAGE_KEY_AUTO_SYNC = 'ateliepro_autoSyncEnabled';
@@ -967,6 +1134,7 @@
       return d.toISOString().split('T')[0];
     }
 
+    // ==================== DEFAULTS ====================
     const DEFAULT_SERVICOS = [
       { id: 'srv-1', nome: 'Barra de Calça Simples', valor: 25.00 },
       { id: 'srv-2', nome: 'Barra de Calça Original', valor: 35.00 },
@@ -978,13 +1146,13 @@
     ];
 
     const DEFAULT_PEDIDOS = [
-      { id: 'ped-1', cliente: 'Ana Beatriz Silva', servicoNome: 'Ajuste de Vestido', valor: 50.00, dataSolicitacao: getHojeISO(-12), dataConclusao: getHojeISO(-9), status: 'Concluído', obs: 'Vestido longo azul marinho.', pago: true, dataPagamento: getHojeISO(-9) },
-      { id: 'ped-2', cliente: 'Carlos Eduardo', servicoNome: 'Barra de Calça Original', valor: 35.00, dataSolicitacao: getHojeISO(-10), dataConclusao: getHojeISO(-8), status: 'Concluído', obs: 'Calça jeans escura.', pago: true, dataPagamento: getHojeISO(-8) },
-      { id: 'ped-3', cliente: 'Mariana Costa', servicoNome: 'Colocação de Zíper Invisível', valor: 40.00, dataSolicitacao: getHojeISO(-7), dataConclusao: getHojeISO(-5), status: 'Concluído', obs: 'Zíper bege 40cm.', pago: true, dataPagamento: getHojeISO(-5) },
-      { id: 'ped-4', cliente: 'Fernanda Lima', servicoNome: 'Barra de Calça Simples', valor: 25.00, dataSolicitacao: getHojeISO(-4), dataConclusao: getHojeISO(-2), status: 'Concluído', obs: 'Calça social preta — cliente retira sábado.', pago: false, dataPagamento: null },
-      { id: 'ped-5', cliente: 'Juliana Mendes', servicoNome: 'Ajuste de Cintura', valor: 35.00, dataSolicitacao: getHojeISO(-3), dataConclusao: getHojeISO(-1), status: 'Concluído', obs: 'Apertar 2cm na cintura — pagamento na retirada.', pago: false, dataPagamento: null },
-      { id: 'ped-6', cliente: 'Roberto Alves', servicoNome: 'Barra de Calça Simples', valor: 25.00, dataSolicitacao: getHojeISO(-2), dataConclusao: getHojeISO(2), status: 'Em Andamento', obs: 'Entregar sexta-feira.', pago: false, dataPagamento: null },
-      { id: 'ped-7', cliente: 'Patrícia Souza', servicoNome: 'Ajuste de Vestido', valor: 50.00, dataSolicitacao: getHojeISO(-1), dataConclusao: '', status: 'Pendente', obs: 'Aguardando tecido da cliente.', pago: false, dataPagamento: null },
+      { id: 'ped-1', cliente: 'Ana Beatriz Silva', itens: [{ servicoNome: 'Ajuste de Vestido', valor: 50.00 }], valor: 50.00, dataSolicitacao: getHojeISO(-12), dataConclusao: getHojeISO(-9), status: 'Concluído', obs: 'Vestido longo azul marinho.', pago: true, dataPagamento: getHojeISO(-9) },
+      { id: 'ped-2', cliente: 'Carlos Eduardo', itens: [{ servicoNome: 'Barra de Calça Original', valor: 35.00 }], valor: 35.00, dataSolicitacao: getHojeISO(-10), dataConclusao: getHojeISO(-8), status: 'Concluído', obs: 'Calça jeans escura.', pago: true, dataPagamento: getHojeISO(-8) },
+      { id: 'ped-3', cliente: 'Mariana Costa', itens: [{ servicoNome: 'Colocação de Zíper Invisível', valor: 40.00 }], valor: 40.00, dataSolicitacao: getHojeISO(-7), dataConclusao: getHojeISO(-5), status: 'Concluído', obs: 'Zíper bege 40cm.', pago: true, dataPagamento: getHojeISO(-5) },
+      { id: 'ped-4', cliente: 'Fernanda Lima', itens: [{ servicoNome: 'Barra de Calça Simples', valor: 25.00 }], valor: 25.00, dataSolicitacao: getHojeISO(-4), dataConclusao: getHojeISO(-2), status: 'Concluído', obs: 'Calça social preta — cliente retira sábado.', pago: false, dataPagamento: null },
+      { id: 'ped-5', cliente: 'Juliana Mendes', itens: [{ servicoNome: 'Ajuste de Cintura', valor: 35.00 }], valor: 35.00, dataSolicitacao: getHojeISO(-3), dataConclusao: getHojeISO(-1), status: 'Concluído', obs: 'Apertar 2cm na cintura — pagamento na retirada.', pago: false, dataPagamento: null },
+      { id: 'ped-6', cliente: 'Roberto Alves', itens: [{ servicoNome: 'Barra de Calça Simples', valor: 25.00 }], valor: 25.00, dataSolicitacao: getHojeISO(-2), dataConclusao: getHojeISO(2), status: 'Em Andamento', obs: 'Entregar sexta-feira.', pago: false, dataPagamento: null },
+      { id: 'ped-7', cliente: 'Patrícia Souza', itens: [{ servicoNome: 'Ajuste de Vestido', valor: 50.00 }, { servicoNome: 'Colocação de Zíper Invisível', valor: 40.00 }], valor: 90.00, dataSolicitacao: getHojeISO(-1), dataConclusao: '', status: 'Pendente', obs: 'Aguardando tecido da cliente. Vestido + zíper.', pago: false, dataPagamento: null },
     ];
 
     const DEFAULT_MATERIAIS = [
@@ -994,18 +1162,33 @@
       { id: 'mat-4', nome: 'Elástico chato 3cm', categoria: 'Aviamentos', qtd: 5, unidade: 'metro', unitario: 2.80, total: 14.00, data: getHojeISO(-1), fornecedor: 'Bazar da Costura', obs: 'Ajuste de cinturas.' },
     ];
 
+    // ==================== STATE ====================
     let servicos = [];
     let pedidos = [];
     let materiais = [];
+    let saques = [];
     let servicosChartInstance = null;
     let servicosBarChartInstance = null;
     let financeiroChartInstance = null;
     let confirmCallback = null;
+    let autoSyncEnabled = true;
+    let autoSyncCountdown = 20;
 
     // ==================== MIGRAÇÃO ====================
     function migrateData() {
       let changed = false;
       pedidos.forEach(p => {
+        if (!p.itens && p.servicoNome) {
+          p.itens = [{ servicoNome: p.servicoNome, valor: Number(p.valor) || 0 }];
+          delete p.servicoNome;
+          changed = true;
+        }
+        if (!p.itens) { p.itens = []; changed = true; }
+        const soma = p.itens.reduce((s, i) => s + (Number(i.valor) || 0), 0);
+        if (Math.abs((Number(p.valor) || 0) - soma) > 0.001) {
+          p.valor = soma;
+          changed = true;
+        }
         if (p.pago === undefined) {
           p.pago = (p.status === 'Concluído');
           changed = true;
@@ -1018,22 +1201,28 @@
       return changed;
     }
 
+    // ==================== LOAD / SAVE ====================
     function loadData() {
       const savedServicos = localStorage.getItem(STORAGE_KEY_SERVICOS);
       const savedPedidos = localStorage.getItem(STORAGE_KEY_PEDIDOS);
       const savedMateriais = localStorage.getItem(STORAGE_KEY_MATERIAIS);
-      const hadData = savedServicos !== null;
+      const savedSaques = localStorage.getItem(STORAGE_KEY_SAQUES);
+      const firstRun = savedServicos === null && savedPedidos === null && savedMateriais === null;
 
       servicos = savedServicos ? JSON.parse(savedServicos) : [...DEFAULT_SERVICOS];
       pedidos = savedPedidos ? JSON.parse(savedPedidos) : [...DEFAULT_PEDIDOS];
       materiais = savedMateriais ? JSON.parse(savedMateriais) : [...DEFAULT_MATERIAIS];
+      saques = savedSaques ? JSON.parse(savedSaques) : [];
 
       const migrated = migrateData();
 
-      if (!hadData || migrated) {
+      if (firstRun || migrated) {
         localStorage.setItem(STORAGE_KEY_SERVICOS, JSON.stringify(servicos));
         localStorage.setItem(STORAGE_KEY_PEDIDOS, JSON.stringify(pedidos));
         localStorage.setItem(STORAGE_KEY_MATERIAIS, JSON.stringify(materiais));
+        localStorage.setItem(STORAGE_KEY_SAQUES, JSON.stringify(saques));
+      } else if (savedSaques === null) {
+        localStorage.setItem(STORAGE_KEY_SAQUES, JSON.stringify(saques));
       }
     }
 
@@ -1041,26 +1230,28 @@
       localStorage.setItem(STORAGE_KEY_SERVICOS, JSON.stringify(servicos));
       localStorage.setItem(STORAGE_KEY_PEDIDOS, JSON.stringify(pedidos));
       localStorage.setItem(STORAGE_KEY_MATERIAIS, JSON.stringify(materiais));
+      localStorage.setItem(STORAGE_KEY_SAQUES, JSON.stringify(saques));
       localStorage.setItem(STORAGE_KEY_LAST_LOCAL_CHANGE, Date.now().toString());
       localStorage.setItem(STORAGE_KEY_DIRTY, '1');
-      if (typeof window.__markLocalDirty === 'function') {
-        window.__markLocalDirty();
-      }
+      if (typeof window.__markLocalDirty === 'function') window.__markLocalDirty();
+      refreshCloudUI();
     }
 
-    // ==================== API PARA NUVEM ====================
-    window.__getAppData = () => ({ servicos, pedidos, materiais });
+    // ==================== API NUVEM ====================
+    window.__getAppData = () => ({ servicos, pedidos, materiais, saques });
 
     window.__applyCloudData = (data, cloudTs) => {
       servicos = Array.isArray(data.servicos) ? data.servicos : [];
       pedidos = Array.isArray(data.pedidos) ? data.pedidos : [];
       materiais = Array.isArray(data.materiais) ? data.materiais : [];
+      saques = Array.isArray(data.saques) ? data.saques : [];
 
       const migrated = migrateData();
 
       localStorage.setItem(STORAGE_KEY_SERVICOS, JSON.stringify(servicos));
       localStorage.setItem(STORAGE_KEY_PEDIDOS, JSON.stringify(pedidos));
       localStorage.setItem(STORAGE_KEY_MATERIAIS, JSON.stringify(materiais));
+      localStorage.setItem(STORAGE_KEY_SAQUES, JSON.stringify(saques));
 
       if (cloudTs && Number(cloudTs) > 0) {
         localStorage.setItem(STORAGE_KEY_LAST_LOCAL_CHANGE, String(cloudTs));
@@ -1068,14 +1259,13 @@
 
       if (migrated) {
         localStorage.setItem(STORAGE_KEY_DIRTY, '1');
-        if (typeof window.__markLocalDirty === 'function') {
-          window.__markLocalDirty();
-        }
+        if (typeof window.__markLocalDirty === 'function') window.__markLocalDirty();
       } else {
         localStorage.setItem(STORAGE_KEY_DIRTY, '0');
       }
 
       renderAll();
+      refreshCloudUI();
 
       if (migrated && typeof window.__persistLocalToCloud === 'function') {
         window.__persistLocalToCloud();
@@ -1083,12 +1273,10 @@
     };
 
     window.__persistLocalToCloud = () => {
-      if (typeof window.__cloudSaveMigration === 'function') {
-        window.__cloudSaveMigration();
-      }
+      if (typeof window.__cloudSaveMigration === 'function') window.__cloudSaveMigration();
     };
 
-    // ==================== AÇÕES DE SINCRONIZAÇÃO (1 CLIQUE / TOGGLE) ====================
+    // ==================== HANDLERS NUVEM ====================
     window.__handleSyncNowClick = () => {
       if (typeof window.__cloudSyncNow === 'function') {
         window.__cloudSyncNow();
@@ -1115,19 +1303,15 @@
     };
 
     window.__handleToggleAutoSync = (enabled) => {
-      const val = !!enabled;
-      localStorage.setItem(STORAGE_KEY_AUTO_SYNC, val ? '1' : '0');
-      const dToggle = document.getElementById('toggle-autosync-desktop');
-      const rToggle = document.getElementById('toggle-autosync-relatorios');
-      if (dToggle) dToggle.checked = val;
-      if (rToggle) rToggle.checked = val;
-      if (typeof window.__setAutoSyncEnabled === 'function') {
-        window.__setAutoSyncEnabled(val);
-      }
-      showToast(val ? 'Auto-sync 20s ativado.' : 'Auto-sync pausado (modo manual).', 'info');
+      autoSyncEnabled = !!enabled;
+      localStorage.setItem(STORAGE_KEY_AUTO_SYNC, autoSyncEnabled ? '1' : '0');
+      document.querySelectorAll('#toggle-autosync-desktop, #toggle-autosync-relatorios').forEach(el => el.checked = autoSyncEnabled);
+      if (typeof window.__setAutoSyncEnabled === 'function') window.__setAutoSyncEnabled(autoSyncEnabled);
+      showToast(autoSyncEnabled ? 'Auto-sync 20s ativado.' : 'Auto-sync pausado (modo manual).', 'info');
+      refreshCloudUI();
     };
 
-    // ==================== BADGE & STATUS DA NUVEM ====================
+    // ==================== CLOUD UI ====================
     const CLOUD_STYLES = {
       error:       { dot: '#e11d48', bg: '#fff1f2', text: '#be123c', label: 'Erro',       pulse: false },
       offline:     { dot: '#d97706', bg: '#fffbeb', text: '#b45309', label: 'Offline',    pulse: false },
@@ -1169,7 +1353,7 @@
     function updateCloudBadges(detail) {
       const {
         ready, online, saving, downloading, dirty,
-        error, uid, autoSyncEnabled, countdown, lastSync
+        error, uid, autoSyncEnabled: isAuto, countdown, lastSync
       } = detail || {};
 
       let state = 'local';
@@ -1182,10 +1366,9 @@
       const style = CLOUD_STYLES[state];
 
       const isBusy = !!(saving || downloading);
-      const isAuto = autoSyncEnabled !== false;
-      const cdText = isBusy ? '…' : (!online ? 'Off' : (isAuto ? `${typeof countdown === 'number' ? countdown : 20}s` : 'Manual'));
+      const auto = isAuto !== false;
+      const cdText = isBusy ? '…' : (!online ? 'Off' : (auto ? `${typeof countdown === 'number' ? countdown : 20}s` : 'Manual'));
 
-      // Desktop sidebar badge
       const dBox = document.getElementById('cloud-status-desktop');
       const dDot = document.getElementById('cloud-dot-desktop');
       const dLabel = document.getElementById('cloud-label-desktop');
@@ -1198,7 +1381,6 @@
         dLabel.textContent = style.label;
       }
 
-      // Mobile header status pill + countdown
       const mBox = document.getElementById('cloud-status-mobile');
       const mDot = document.getElementById('cloud-dot-mobile');
       const mCd = document.getElementById('cloud-countdown-mobile');
@@ -1210,15 +1392,13 @@
         mDot.style.backgroundColor = style.dot;
         mDot.style.animation = style.pulse ? 'cloud-pulse 1.5s ease-in-out infinite' : 'none';
       }
-      if (mCd) mCd.textContent = isAuto ? (isBusy ? '…' : (!online ? 'Off' : `${typeof countdown === 'number' ? countdown : 20}s`)) : 'Man';
+      if (mCd) mCd.textContent = auto ? (isBusy ? '…' : (!online ? 'Off' : `${typeof countdown === 'number' ? countdown : 20}s`)) : 'Man';
 
-      // Countdowns desktop e relatórios
       const dCd = document.getElementById('sync-countdown-desktop');
       const rCd = document.getElementById('sync-countdown-relatorios');
       if (dCd) dCd.textContent = cdText;
       if (rCd) rCd.textContent = cdText;
 
-      // Painel de Relatórios
       const rDot = document.getElementById('rel-sync-dot');
       const rLabel = document.getElementById('rel-sync-label');
       if (rDot) {
@@ -1229,20 +1409,17 @@
         rLabel.textContent = error ? `${style.label}: ${error}` : (dirty ? 'Alterações pendentes' : style.label);
       }
 
-      // Último salvamento
       const savedRef = lastSync || localStorage.getItem(STORAGE_KEY_LAST_CLOUD_SYNC);
       const dLast = document.getElementById('last-sync-desktop');
       const rLast = document.getElementById('last-sync-relatorios');
       if (dLast) dLast.textContent = savedRef ? `Último: ${formatTimeBR(savedRef)}` : 'Último: —';
       if (rLast) rLast.textContent = savedRef ? formatDateTimeBR(savedRef) : '—';
 
-      // Sincroniza checkboxes do auto-sync
       const dToggle = document.getElementById('toggle-autosync-desktop');
       const rToggle = document.getElementById('toggle-autosync-relatorios');
-      if (dToggle) dToggle.checked = isAuto;
-      if (rToggle) rToggle.checked = isAuto;
+      if (dToggle) dToggle.checked = auto;
+      if (rToggle) rToggle.checked = auto;
 
-      // Estado dos botões de envio / download
       setSyncButtonBusy('btn-sync-now-desktop', isBusy, saving ? 'Enviando…' : 'Baixando…', 'Enviar p/ nuvem');
       setSyncButtonBusy('btn-sync-now-mobile', isBusy);
       setSyncButtonBusy('btn-sync-now-relatorios', isBusy, saving ? 'Enviando…' : 'Baixando…', 'Enviar para nuvem');
@@ -1252,26 +1429,38 @@
       if (rPull) rPull.disabled = isBusy;
     }
 
+    function refreshCloudUI() {
+      updateCloudBadges({
+        ready: false,
+        online: navigator.onLine,
+        saving: false,
+        downloading: false,
+        dirty: localStorage.getItem(STORAGE_KEY_DIRTY) === '1',
+        error: null,
+        uid: null,
+        autoSyncEnabled: autoSyncEnabled,
+        countdown: autoSyncCountdown,
+        lastSync: localStorage.getItem(STORAGE_KEY_LAST_CLOUD_SYNC)
+      });
+    }
+
     window.addEventListener('cloud-status', (e) => updateCloudBadges(e.detail));
 
     window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY_PEDIDOS || e.key === STORAGE_KEY_SERVICOS || e.key === STORAGE_KEY_MATERIAIS) {
+      if (e.key === STORAGE_KEY_PEDIDOS || e.key === STORAGE_KEY_SERVICOS || e.key === STORAGE_KEY_MATERIAIS || e.key === STORAGE_KEY_SAQUES) {
         const s = localStorage.getItem(STORAGE_KEY_SERVICOS);
         const p = localStorage.getItem(STORAGE_KEY_PEDIDOS);
         const m = localStorage.getItem(STORAGE_KEY_MATERIAIS);
+        const q = localStorage.getItem(STORAGE_KEY_SAQUES);
         if (s) servicos = JSON.parse(s);
         if (p) pedidos = JSON.parse(p);
         if (m) materiais = JSON.parse(m);
+        if (q) saques = JSON.parse(q);
         renderAll();
       } else if (e.key === STORAGE_KEY_AUTO_SYNC) {
-        const val = e.newValue !== '0';
-        const dToggle = document.getElementById('toggle-autosync-desktop');
-        const rToggle = document.getElementById('toggle-autosync-relatorios');
-        if (dToggle) dToggle.checked = val;
-        if (rToggle) rToggle.checked = val;
-        if (typeof window.__setAutoSyncEnabled === 'function') {
-          window.__setAutoSyncEnabled(val);
-        }
+        autoSyncEnabled = e.newValue !== '0';
+        document.querySelectorAll('#toggle-autosync-desktop, #toggle-autosync-relatorios').forEach(el => el.checked = autoSyncEnabled);
+        refreshCloudUI();
       }
     });
 
@@ -1293,6 +1482,12 @@
       const now = new Date();
       now.setHours(0, 0, 0, 0);
       return Math.max(0, Math.floor((now - then) / (1000 * 60 * 60 * 24)));
+    }
+
+    function pedidoServicosTexto(p) {
+      const itens = p.itens || [];
+      if (!itens.length) return '—';
+      return itens.map(i => i.servicoNome).join(' + ');
     }
 
     function showToast(msg, type = 'success') {
@@ -1354,13 +1549,15 @@
     // ==================== NAVEGAÇÃO ====================
     const pageTitles = {
       dashboard: 'Dashboard', pedidos: 'Pedidos & Costuras', receber: 'A Receber',
-      materiais: 'Materiais', relatorios: 'Relatórios', servicos: 'Tabela de Preços'
+      materiais: 'Materiais', caixa: 'Caixa', relatorios: 'Relatórios',
+      servicos: 'Tabela de Preços', notafiscal: 'Nota Fiscal'
     };
 
     function navigate(page) {
       document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`page-${page}`).classList.remove('hidden');
-      document.getElementById('mobile-page-title').textContent = pageTitles[page];
+      const sec = document.getElementById(`page-${page}`);
+      if (sec) sec.classList.remove('hidden');
+      document.getElementById('mobile-page-title').textContent = pageTitles[page] || '';
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.nav === page;
@@ -1380,31 +1577,31 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== RENDER ====================
+    // ==================== RENDER PRINCIPAL ====================
     function renderAll() {
       populateServicoSelects();
       renderDashboard();
       renderPedidos();
       renderReceber();
       renderMateriais();
+      renderCaixa();
       renderRelatorios();
       renderServicos();
+      populateNotaFiscalSelect();
+      renderNotaFiscal();
       lucide.createIcons();
     }
 
     function populateServicoSelects() {
       const filterSelect = document.getElementById('filter-servico');
+      if (!filterSelect) return;
       const currentFilter = filterSelect.value || 'Todos';
+      const nomes = new Set(servicos.map(s => s.nome));
+      pedidos.forEach(p => (p.itens || []).forEach(i => nomes.add(i.servicoNome)));
+      const lista = [...nomes].sort();
       filterSelect.innerHTML = `<option value="Todos">Todos os tipos de serviço</option>` +
-        servicos.map(s => `<option value="${s.nome}">${s.nome}</option>`).join('');
+        lista.map(n => `<option value="${n}">${n}</option>`).join('');
       filterSelect.value = [...filterSelect.options].some(o => o.value === currentFilter) ? currentFilter : 'Todos';
-
-      const modalSelect = document.getElementById('pedido-servico');
-      const currentModalVal = modalSelect.value;
-      modalSelect.innerHTML = servicos.map(s => `<option value="${s.nome}" data-valor="${s.valor}">${s.nome} — ${formatMoeda(s.valor)}</option>`).join('');
-      if (currentModalVal && [...modalSelect.options].some(o => o.value === currentModalVal)) {
-        modalSelect.value = currentModalVal;
-      }
     }
 
     // ==================== DASHBOARD ====================
@@ -1415,11 +1612,14 @@
       const emAberto = pedidos.filter(p => p.status !== 'Concluído');
 
       const totalCaixa = concluidosPagos.reduce((s, p) => s + Number(p.valor), 0);
+      const totalSaques = saques.reduce((s, q) => s + Number(q.valor), 0);
+      const saldoCaixa = totalCaixa - totalSaques;
       const totalAReceber = concluidosNaoPagos.reduce((s, p) => s + Number(p.valor), 0);
       const totalGastos = materiais.reduce((s, m) => s + Number(m.total), 0);
       const lucroLiquido = totalCaixa - totalGastos;
 
       document.getElementById('stat-caixa').textContent = formatMoeda(totalCaixa);
+      document.getElementById('stat-saldo-caixa').textContent = formatMoeda(saldoCaixa);
       document.getElementById('stat-receber-valor').textContent = formatMoeda(totalAReceber);
       document.getElementById('stat-receber-count').textContent = `${concluidosNaoPagos.length} ${concluidosNaoPagos.length === 1 ? 'pedido' : 'pedidos'}`;
       document.getElementById('stat-abertos').textContent = emAberto.length;
@@ -1447,7 +1647,7 @@
         <div class="py-3 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <p class="font-medium text-stone-800 truncate">${p.cliente}</p>
-            <p class="text-xs text-stone-400 truncate mt-0.5">${p.servicoNome} · ${formatDataBR(p.dataSolicitacao)}</p>
+            <p class="text-xs text-stone-400 truncate mt-0.5">${pedidoServicosTexto(p)} · ${formatDataBR(p.dataSolicitacao)}</p>
           </div>
           <div class="text-right shrink-0 flex flex-col items-end gap-1">
             <p class="font-semibold text-stone-900 tabular-nums">${formatMoeda(p.valor)}</p>
@@ -1471,7 +1671,7 @@
       `).join('') : `<p class="py-6 text-center text-stone-400 text-xs">Nenhum gasto cadastrado.</p>`;
 
       const mapa = {};
-      pedidos.forEach(p => { mapa[p.servicoNome] = (mapa[p.servicoNome] || 0) + 1; });
+      pedidos.forEach(p => (p.itens || []).forEach(i => { mapa[i.servicoNome] = (mapa[i.servicoNome] || 0) + 1; }));
       const ordenado = Object.entries(mapa).sort((a, b) => b[1] - a[1]).slice(0, 6);
       const ctx = document.getElementById('servicosChart').getContext('2d');
       if (servicosChartInstance) servicosChartInstance.destroy();
@@ -1491,7 +1691,7 @@
           responsive: true, maintainAspectRatio: false, cutout: '64%',
           plugins: {
             legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true, pointStyle: 'circle', padding: 14, font: { family: 'Inter', size: 11, weight: '500' }, color: '#57534e' } },
-            tooltip: { backgroundColor: '#292524', padding: 10, titleFont: { family: 'Inter', size: 12, weight: '600' }, bodyFont: { family: 'Inter', size: 12 }, cornerRadius: 8, boxPadding: 4 }
+            tooltip: { backgroundColor: '#1c1917', padding: 10, cornerRadius: 8, titleFont: { family: 'Inter', size: 12 }, bodyFont: { family: 'Inter', size: 12 } }
           }
         }
       });
@@ -1499,1181 +1699,1068 @@
 
     // ==================== PEDIDOS ====================
     function renderPedidos() {
-      const busca = document.getElementById('filter-search').value.trim().toLowerCase();
-      const statusFilter = document.getElementById('filter-status').value;
-      const servico = document.getElementById('filter-servico').value;
+      const search = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
+      const statusF = document.getElementById('filter-status')?.value || 'Todos';
+      const servicoF = document.getElementById('filter-servico')?.value || 'Todos';
 
-      const filtrados = pedidos
-        .filter(p => !busca || p.cliente.toLowerCase().includes(busca) || p.servicoNome.toLowerCase().includes(busca))
-        .filter(p => {
-          if (statusFilter === 'Todos') return true;
-          if (statusFilter === 'A Receber') return p.status === 'Concluído' && !p.pago;
-          if (statusFilter === 'Pago') return p.status === 'Concluído' && p.pago;
-          return p.status === statusFilter;
-        })
-        .filter(p => servico === 'Todos' || p.servicoNome === servico)
-        .sort((a, b) => (b.dataSolicitacao || '').localeCompare(a.dataSolicitacao || ''));
+      let lista = [...pedidos];
+
+      if (search) {
+        lista = lista.filter(p =>
+          (p.cliente || '').toLowerCase().includes(search) ||
+          (p.itens || []).some(i => (i.servicoNome || '').toLowerCase().includes(search))
+        );
+      }
+      if (statusF === 'A Receber') lista = lista.filter(p => p.status === 'Concluído' && !p.pago);
+      else if (statusF === 'Pago') lista = lista.filter(p => p.status === 'Concluído' && p.pago);
+      else if (statusF !== 'Todos') lista = lista.filter(p => p.status === statusF);
+
+      if (servicoF !== 'Todos') {
+        lista = lista.filter(p => (p.itens || []).some(i => i.servicoNome === servicoF));
+      }
+
+      lista.sort((a, b) => (b.dataSolicitacao || '').localeCompare(a.dataSolicitacao || ''));
 
       const tbody = document.getElementById('pedidos-tbody-desktop');
       const cards = document.getElementById('pedidos-cards-mobile');
       const empty = document.getElementById('pedidos-empty');
 
-      if (filtrados.length === 0) {
-        tbody.innerHTML = ''; cards.innerHTML = ''; empty.classList.remove('hidden');
+      if (!lista.length) {
+        tbody.innerHTML = '';
+        cards.innerHTML = '';
+        empty.classList.remove('hidden');
         return;
       }
       empty.classList.add('hidden');
 
-      tbody.innerHTML = filtrados.map(p => `
+      tbody.innerHTML = lista.map(p => `
         <tr class="table-row-hover hover:bg-stone-50/60">
-          <td class="py-3.5 px-5">
-            <p class="font-semibold text-stone-800">${p.cliente}</p>
-            ${p.obs ? `<p class="text-xs text-stone-400 truncate max-w-[220px] mt-0.5" title="${p.obs}">${p.obs}</p>` : ''}
-          </td>
-          <td class="py-3.5 px-4 text-stone-700">${p.servicoNome}</td>
-          <td class="py-3.5 px-4 text-stone-500 text-xs tabular-nums">${formatDataBR(p.dataSolicitacao)}</td>
-          <td class="py-3.5 px-4 text-stone-500 text-xs tabular-nums">${formatDataBR(p.dataConclusao)}</td>
-          <td class="py-3.5 px-4 text-right font-semibold text-stone-900 tabular-nums">${formatMoeda(p.valor)}</td>
+          <td class="py-3.5 px-5 font-medium text-stone-800">${p.cliente}</td>
+          <td class="py-3.5 px-4 text-stone-500 text-xs max-w-[260px] truncate" title="${pedidoServicosTexto(p)}">${pedidoServicosTexto(p)}</td>
+          <td class="py-3.5 px-4 text-stone-500 whitespace-nowrap tabular-nums">${formatDataBR(p.dataSolicitacao)}</td>
+          <td class="py-3.5 px-4 text-stone-500 whitespace-nowrap tabular-nums">${formatDataBR(p.dataConclusao)}</td>
+          <td class="py-3.5 px-4 text-right font-semibold text-stone-900 tabular-nums whitespace-nowrap">${formatMoeda(p.valor)}</td>
           <td class="py-3.5 px-4 text-center">
-            <div class="inline-flex flex-col items-center gap-1.5">
-              <button onclick="alternarStatus('${p.id}')" title="Clique para alternar status" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${getStatusBadgeClass(p.status)}">${p.status}</button>
+            <div class="flex flex-col items-center gap-1.5">
+              <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadgeClass(p.status)}">${p.status}</span>
               ${getPagamentoBadgeHTML(p)}
             </div>
           </td>
-          <td class="py-3.5 px-5 text-right">
-            <div class="inline-flex items-center gap-1">
-              <button onclick="openPedidoModal('${p.id}')" aria-label="Editar pedido" class="p-2 text-stone-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-              <button onclick="confirmarExclusaoPedido('${p.id}')" aria-label="Excluir pedido" class="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-            </div>
+          <td class="py-3.5 px-5 text-right whitespace-nowrap">
+            <button onclick="editarPedido('${p.id}')" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 hover:text-brand-600 transition" title="Editar">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+            </button>
+            <button onclick="excluirPedido('${p.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-stone-500 hover:text-rose-600 transition" title="Excluir">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
           </td>
         </tr>
       `).join('');
 
-      cards.innerHTML = filtrados.map(p => `
-        <div class="bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card flex flex-col gap-3">
+      cards.innerHTML = lista.map(p => `
+        <div class="bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <h4 class="font-semibold text-stone-900 truncate">${p.cliente}</h4>
-              <p class="text-xs font-medium text-brand-600 mt-1">${p.servicoNome}</p>
+              <p class="font-semibold text-stone-800 truncate">${p.cliente}</p>
+              <p class="text-xs text-stone-400 truncate mt-0.5">${pedidoServicosTexto(p)}</p>
             </div>
-            <span class="font-bold text-stone-900 text-sm whitespace-nowrap tabular-nums">${formatMoeda(p.valor)}</span>
+            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadgeClass(p.status)} shrink-0">${p.status}</span>
           </div>
-          ${p.obs ? `<p class="text-xs text-stone-500 bg-stone-50 rounded-lg px-3 py-2">${p.obs}</p>` : ''}
-          <div class="flex items-center justify-between text-[11px] text-stone-400 border-t border-stone-100 pt-2.5 tabular-nums">
-            <span>Solic.: ${formatDataBR(p.dataSolicitacao)}</span>
-            <span>Conc.: ${formatDataBR(p.dataConclusao)}</span>
-          </div>
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <button onclick="alternarStatus('${p.id}')" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border transition ${getStatusBadgeClass(p.status)}">${p.status}</button>
-              ${getPagamentoBadgeHTML(p)}
+          <div class="flex items-center justify-between">
+            <div class="text-xs text-stone-500 space-y-0.5">
+              <p>Solicitado: ${formatDataBR(p.dataSolicitacao)}</p>
+              ${p.dataConclusao ? `<p>Concluído: ${formatDataBR(p.dataConclusao)}</p>` : ''}
             </div>
+            <p class="text-lg font-bold text-stone-900 tabular-nums">${formatMoeda(p.valor)}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+            <div>${getPagamentoBadgeHTML(p) || '<span class="text-[10px] text-stone-400">—</span>'}</div>
             <div class="flex items-center gap-1">
-              <button onclick="openPedidoModal('${p.id}')" aria-label="Editar" class="p-2 text-stone-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-              <button onclick="confirmarExclusaoPedido('${p.id}')" aria-label="Excluir" class="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              <button onclick="editarPedido('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 transition">Editar</button>
+              <button onclick="excluirPedido('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 transition">Excluir</button>
             </div>
           </div>
         </div>
       `).join('');
-    }
 
-    function openPedidoModal(id = null) {
-      populateServicoSelects();
-      document.getElementById('form-pedido').reset();
-      document.getElementById('pedido-pago').checked = false;
-      document.getElementById('pedido-data-pagamento-wrapper').classList.add('hidden');
-      document.getElementById('pedido-data-pagamento').value = '';
-
-      if (id) {
-        const p = pedidos.find(x => x.id === id);
-        if (!p) return;
-        document.getElementById('modal-pedido-title').textContent = 'Editar Pedido';
-        document.getElementById('pedido-id').value = p.id;
-        document.getElementById('pedido-cliente').value = p.cliente;
-        document.getElementById('pedido-servico').value = p.servicoNome;
-        document.getElementById('pedido-valor').value = p.valor;
-        document.getElementById('pedido-data-solicitacao').value = p.dataSolicitacao;
-        document.getElementById('pedido-data-conclusao').value = p.dataConclusao || '';
-        document.getElementById('pedido-status').value = p.status;
-        document.getElementById('pedido-obs').value = p.obs || '';
-        document.getElementById('pedido-pago').checked = !!p.pago;
-        if (p.pago) {
-          document.getElementById('pedido-data-pagamento-wrapper').classList.remove('hidden');
-          document.getElementById('pedido-data-pagamento').value = p.dataPagamento || getHojeISO();
-        }
-      } else {
-        document.getElementById('modal-pedido-title').textContent = 'Novo Pedido';
-        document.getElementById('pedido-id').value = '';
-        document.getElementById('pedido-data-solicitacao').value = getHojeISO();
-        document.getElementById('pedido-status').value = 'Pendente';
-        preencherValorPadrao();
-      }
-      togglePagamentoSection();
-      openModal('modal-pedido');
-    }
-
-    function preencherValorPadrao() {
-      const sel = document.getElementById('pedido-servico');
-      const opt = sel.options[sel.selectedIndex];
-      if (opt && opt.dataset.valor) {
-        document.getElementById('pedido-valor').value = Number(opt.dataset.valor).toFixed(2);
-      }
-    }
-
-    function togglePagamentoSection() {
-      const status = document.getElementById('pedido-status').value;
-      const section = document.getElementById('pedido-pagamento-section');
-      const helper = document.getElementById('pagamento-helper');
-      if (status === 'Concluído') {
-        section.classList.remove('opacity-50', 'pointer-events-none');
-        helper.textContent = 'Quando desmarcado, o valor vai para "A Receber".';
-      } else {
-        section.classList.add('opacity-50', 'pointer-events-none');
-        helper.textContent = 'Disponível apenas para pedidos concluídos.';
-        document.getElementById('pedido-pago').checked = false;
-        document.getElementById('pedido-data-pagamento-wrapper').classList.add('hidden');
-      }
-    }
-
-    function toggleDataPagamento() {
-      const checked = document.getElementById('pedido-pago').checked;
-      const wrapper = document.getElementById('pedido-data-pagamento-wrapper');
-      const input = document.getElementById('pedido-data-pagamento');
-      if (checked) {
-        wrapper.classList.remove('hidden');
-        if (!input.value) input.value = getHojeISO();
-      } else {
-        wrapper.classList.add('hidden');
-      }
-    }
-
-    function salvarPedido(e) {
-      e.preventDefault();
-      const id = document.getElementById('pedido-id').value;
-      const status = document.getElementById('pedido-status').value;
-      const pagoChecked = document.getElementById('pedido-pago').checked;
-      const pago = status === 'Concluído' && pagoChecked;
-      let dataPagamento = null;
-      if (pago) {
-        dataPagamento = document.getElementById('pedido-data-pagamento').value || getHojeISO();
-      }
-
-      const obj = {
-        id: id || 'ped-' + Date.now(),
-        cliente: document.getElementById('pedido-cliente').value.trim(),
-        servicoNome: document.getElementById('pedido-servico').value,
-        valor: parseFloat(document.getElementById('pedido-valor').value) || 0,
-        dataSolicitacao: document.getElementById('pedido-data-solicitacao').value,
-        dataConclusao: document.getElementById('pedido-data-conclusao').value,
-        status: status,
-        obs: document.getElementById('pedido-obs').value.trim(),
-        pago: pago,
-        dataPagamento: dataPagamento,
-      };
-
-      if (id) {
-        const idx = pedidos.findIndex(x => x.id === id);
-        if (idx >= 0) pedidos[idx] = obj;
-        showToast('Pedido atualizado!');
-      } else {
-        pedidos.unshift(obj);
-        showToast('Novo pedido cadastrado!');
-      }
-      saveData();
-      closeModal('modal-pedido');
-      renderAll();
-    }
-
-    function alternarStatus(id) {
-      const p = pedidos.find(x => x.id === id);
-      if (!p) return;
-      const ordem = ['Pendente', 'Em Andamento', 'Concluído'];
-      p.status = ordem[(ordem.indexOf(p.status) + 1) % ordem.length];
-
-      if (p.status === 'Concluído' && !p.dataConclusao) {
-        p.dataConclusao = getHojeISO();
-      }
-
-      if (p.status === 'Concluído' && p.pago === undefined) {
-        p.pago = false;
-      }
-
-      saveData();
-      renderAll();
-
-      if (p.status === 'Concluído' && !p.pago) {
-        showToast(`${p.status} · vai para "A Receber"`);
-      } else if (p.status === 'Concluído' && p.pago) {
-        showToast(`${p.status} · pago (no caixa)`);
-      } else {
-        showToast(`Status alterado para ${p.status}`);
-      }
+      lucide.createIcons();
     }
 
     // ==================== A RECEBER ====================
     function renderReceber() {
-      const pendentes = pedidos
-        .filter(p => p.status === 'Concluído' && !p.pago)
+      const pendentes = pedidos.filter(p => p.status === 'Concluído' && !p.pago)
         .sort((a, b) => (a.dataConclusao || '').localeCompare(b.dataConclusao || ''));
 
       const total = pendentes.reduce((s, p) => s + Number(p.valor), 0);
-
       document.getElementById('receber-total').textContent = formatMoeda(total);
       document.getElementById('receber-count').textContent = pendentes.length;
 
       const maisAntigo = pendentes[0];
-      if (maisAntigo) {
-        const dias = diasDesde(maisAntigo.dataConclusao);
-        document.getElementById('receber-mais-antigo').textContent = dias === 0 ? 'Hoje' : `${dias} ${dias === 1 ? 'dia' : 'dias'}`;
-        document.getElementById('receber-mais-antigo-cliente').textContent = maisAntigo.cliente;
-      } else {
-        document.getElementById('receber-mais-antigo').textContent = '—';
-        document.getElementById('receber-mais-antigo-cliente').textContent = 'Nada pendente';
-      }
+      document.getElementById('receber-mais-antigo').textContent = maisAntigo ? `${diasDesde(maisAntigo.dataConclusao)} dias` : '—';
+      document.getElementById('receber-mais-antigo-cliente').textContent = maisAntigo ? maisAntigo.cliente : 'Nada pendente';
 
       const tbody = document.getElementById('receber-tbody-desktop');
       const cards = document.getElementById('receber-cards-mobile');
       const empty = document.getElementById('receber-empty');
 
-      if (pendentes.length === 0) {
+      if (!pendentes.length) {
+        tbody.innerHTML = '';
+        cards.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = pendentes.map(p => `
+        <tr class="table-row-hover hover:bg-stone-50/60">
+          <td class="py-3.5 px-5 font-medium text-stone-800">${p.cliente}</td>
+          <td class="py-3.5 px-4 text-stone-500 text-xs max-w-[260px] truncate">${pedidoServicosTexto(p)}</td>
+          <td class="py-3.5 px-4 text-stone-500 whitespace-nowrap tabular-nums">${formatDataBR(p.dataConclusao)}</td>
+          <td class="py-3.5 px-4 text-center text-stone-500 tabular-nums">${diasDesde(p.dataConclusao)}d</td>
+          <td class="py-3.5 px-4 text-right font-semibold text-sky-700 tabular-nums whitespace-nowrap">${formatMoeda(p.valor)}</td>
+          <td class="py-3.5 px-5 text-right">
+            <button onclick="confirmarRecebimentoPagamento('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition active:scale-95">Receber</button>
+          </td>
+        </tr>
+      `).join('');
+
+      cards.innerHTML = pendentes.map(p => `
+        <div class="bg-white rounded-2xl p-4 border border-sky-200/70 shadow-card space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-semibold text-stone-800 truncate">${p.cliente}</p>
+              <p class="text-xs text-stone-400 truncate mt-0.5">${pedidoServicosTexto(p)}</p>
+            </div>
+            <p class="text-lg font-bold text-sky-700 tabular-nums shrink-0">${formatMoeda(p.valor)}</p>
+          </div>
+          <div class="flex items-center justify-between text-xs text-stone-500">
+            <span>Concluído: ${formatDataBR(p.dataConclusao)}</span>
+            <span class="font-semibold text-amber-600">${diasDesde(p.dataConclusao)}d aguardando</span>
+          </div>
+          <button onclick="confirmarRecebimentoPagamento('${p.id}')" class="w-full py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition active:scale-[0.98]">Marcar como pago</button>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // ==================== MATERIAIS ====================
+    function renderMateriais() {
+      const search = (document.getElementById('mat-filter-search')?.value || '').toLowerCase().trim();
+      const catF = document.getElementById('mat-filter-categoria')?.value || 'Todas';
+
+      const total = materiais.reduce((s, m) => s + Number(m.total), 0);
+      document.getElementById('mat-stat-total').textContent = formatMoeda(total);
+      document.getElementById('mat-stat-qtd').textContent = materiais.length;
+
+      const mesAtual = new Date().toISOString().slice(0, 7);
+      const totalMes = materiais.filter(m => (m.data || '').startsWith(mesAtual)).reduce((s, m) => s + Number(m.total), 0);
+      document.getElementById('mat-stat-mes').textContent = formatMoeda(totalMes);
+      const nomeMes = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+      document.getElementById('mat-stat-mes-nome').textContent = nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1);
+
+      let lista = [...materiais];
+      if (search) lista = lista.filter(m =>
+        (m.nome || '').toLowerCase().includes(search) ||
+        (m.fornecedor || '').toLowerCase().includes(search)
+      );
+      if (catF !== 'Todas') lista = lista.filter(m => m.categoria === catF);
+      lista.sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+
+      const tbody = document.getElementById('materiais-tbody-desktop');
+      const cards = document.getElementById('materiais-cards-mobile');
+      const empty = document.getElementById('materiais-empty');
+
+      if (!lista.length) {
         tbody.innerHTML = ''; cards.innerHTML = ''; empty.classList.remove('hidden');
         return;
       }
       empty.classList.add('hidden');
 
-      tbody.innerHTML = pendentes.map(p => {
-        const dias = diasDesde(p.dataConclusao);
-        const diasCor = dias >= 15 ? 'text-rose-600 bg-rose-50 border-rose-200' : dias >= 7 ? 'text-amber-600 bg-amber-50 border-amber-200' : 'text-stone-600 bg-stone-100 border-stone-200';
-        return `
-          <tr class="table-row-hover hover:bg-stone-50/60">
-            <td class="py-3.5 px-5">
-              <p class="font-semibold text-stone-800">${p.cliente}</p>
-              ${p.obs ? `<p class="text-xs text-stone-400 truncate max-w-[240px] mt-0.5" title="${p.obs}">${p.obs}</p>` : ''}
-            </td>
-            <td class="py-3.5 px-4 text-stone-700">${p.servicoNome}</td>
-            <td class="py-3.5 px-4 text-stone-500 text-xs tabular-nums">${formatDataBR(p.dataConclusao)}</td>
-            <td class="py-3.5 px-4 text-center">
-              <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border tabular-nums ${diasCor}">${dias === 0 ? 'Hoje' : `${dias}d`}</span>
-            </td>
-            <td class="py-3.5 px-4 text-right font-bold text-sky-700 tabular-nums">${formatMoeda(p.valor)}</td>
-            <td class="py-3.5 px-5 text-right">
-              <button onclick="confirmarRecebimentoPagamento('${p.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-soft transition active:scale-[0.98]">
-                <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                Receber pagamento
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      cards.innerHTML = pendentes.map(p => {
-        const dias = diasDesde(p.dataConclusao);
-        const diasCor = dias >= 15 ? 'text-rose-700 bg-rose-50 border-rose-200' : dias >= 7 ? 'text-amber-700 bg-amber-50 border-amber-200' : 'text-stone-600 bg-stone-100 border-stone-200';
-        return `
-          <div class="bg-white rounded-2xl p-4 border border-sky-200/70 shadow-card flex flex-col gap-3">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <h4 class="font-semibold text-stone-900 truncate">${p.cliente}</h4>
-                <p class="text-xs font-medium text-brand-600 mt-1">${p.servicoNome}</p>
-              </div>
-              <span class="font-bold text-sky-700 text-base whitespace-nowrap tabular-nums">${formatMoeda(p.valor)}</span>
-            </div>
-            ${p.obs ? `<p class="text-xs text-stone-500 bg-stone-50 rounded-lg px-3 py-2">${p.obs}</p>` : ''}
-            <div class="flex items-center justify-between text-[11px] border-t border-stone-100 pt-2.5">
-              <span class="text-stone-400">Concluído: <span class="tabular-nums">${formatDataBR(p.dataConclusao)}</span></span>
-              <span class="px-2 py-0.5 rounded-full font-semibold border tabular-nums ${diasCor}">${dias === 0 ? 'Hoje' : `${dias}d`}</span>
-            </div>
-            <button onclick="confirmarRecebimentoPagamento('${p.id}')" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-soft transition active:scale-[0.98]">
-              <i data-lucide="check" class="w-4 h-4"></i>
-              Receber pagamento
+      tbody.innerHTML = lista.map(m => `
+        <tr class="table-row-hover hover:bg-stone-50/60">
+          <td class="py-3.5 px-5 font-medium text-stone-800 max-w-[280px] truncate">${m.nome}</td>
+          <td class="py-3.5 px-4"><span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full ${getCategoriaBadgeClass(m.categoria)}">${m.categoria}</span></td>
+          <td class="py-3.5 px-4 text-center text-stone-600 tabular-nums">${m.qtd} ${m.unidade}</td>
+          <td class="py-3.5 px-4 text-stone-500 whitespace-nowrap tabular-nums">${formatDataBR(m.data)}</td>
+          <td class="py-3.5 px-4 text-stone-500 text-xs max-w-[160px] truncate">${m.fornecedor || '—'}</td>
+          <td class="py-3.5 px-4 text-right font-semibold text-rose-600 tabular-nums whitespace-nowrap">${formatMoeda(m.total)}</td>
+          <td class="py-3.5 px-5 text-right whitespace-nowrap">
+            <button onclick="editarMaterial('${m.id}')" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 hover:text-brand-600 transition" title="Editar">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
             </button>
+            <button onclick="excluirMaterial('${m.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-stone-500 hover:text-rose-600 transition" title="Excluir">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      cards.innerHTML = lista.map(m => `
+        <div class="bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-semibold text-stone-800 truncate">${m.nome}</p>
+              <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full mt-1 ${getCategoriaBadgeClass(m.categoria)}">${m.categoria}</span>
+            </div>
+            <p class="text-lg font-bold text-rose-600 tabular-nums shrink-0">${formatMoeda(m.total)}</p>
           </div>
-        `;
-      }).join('');
+          <div class="text-xs text-stone-500 space-y-0.5">
+            <p>${m.qtd} ${m.unidade} · ${formatDataBR(m.data)}</p>
+            ${m.fornecedor ? `<p class="truncate">Fornecedor: ${m.fornecedor}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-1 pt-2 border-t border-stone-100">
+            <button onclick="editarMaterial('${m.id}')" class="flex-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 transition">Editar</button>
+            <button onclick="excluirMaterial('${m.id}')" class="flex-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 transition">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
     }
 
-    function confirmarRecebimentoPagamento(id) {
-      const p = pedidos.find(x => x.id === id);
-      if (!p) return;
-      abrirConfirmacao(
-        'Confirmar Recebimento',
-        `Receber ${formatMoeda(p.valor)} de ${p.cliente}? O valor será movido para o caixa.`,
-        () => {
-          p.pago = true;
-          p.dataPagamento = getHojeISO();
-          saveData();
-          renderAll();
-          showToast(`${formatMoeda(p.valor)} adicionado ao caixa!`);
+    // ==================== CAIXA ====================
+    function renderCaixa() {
+      const concluidosPagos = pedidos.filter(p => p.status === 'Concluído' && p.pago);
+      const faturamento = concluidosPagos.reduce((s, p) => s + Number(p.valor), 0);
+      const totalSaques = saques.reduce((s, q) => s + Number(q.valor), 0);
+      const saldo = faturamento - totalSaques;
+
+      document.getElementById('caixa-faturamento').textContent = formatMoeda(faturamento);
+      document.getElementById('caixa-saques').textContent = formatMoeda(totalSaques);
+      document.getElementById('caixa-saldo').textContent = formatMoeda(saldo);
+
+      const tbody = document.getElementById('saques-tbody');
+      const empty = document.getElementById('saques-empty');
+
+      if (!saques.length) {
+        tbody.innerHTML = ''; empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const ordenados = [...saques].sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+      tbody.innerHTML = ordenados.map(q => `
+        <tr class="table-row-hover hover:bg-stone-50/60">
+          <td class="py-3.5 px-5 text-stone-500 whitespace-nowrap tabular-nums">${formatDataBR(q.data)}</td>
+          <td class="py-3.5 px-4 text-stone-700">${q.descricao || '—'}</td>
+          <td class="py-3.5 px-4 text-right font-semibold text-rose-600 tabular-nums whitespace-nowrap">− ${formatMoeda(q.valor)}</td>
+          <td class="py-3.5 px-5 text-right whitespace-nowrap">
+            <button onclick="excluirSaque('${q.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-stone-500 hover:text-rose-600 transition" title="Excluir">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== RELATÓRIOS ====================
+    function renderRelatorios() {
+      const pagos = pedidos.filter(p => p.status === 'Concluído' && p.pago);
+      const naoPagos = pedidos.filter(p => p.status === 'Concluído' && !p.pago);
+      const faturamento = pagos.reduce((s, p) => s + Number(p.valor), 0);
+      const aReceber = naoPagos.reduce((s, p) => s + Number(p.valor), 0);
+      const gastos = materiais.reduce((s, m) => s + Number(m.total), 0);
+
+      const ctx = document.getElementById('financeiroChart').getContext('2d');
+      if (financeiroChartInstance) financeiroChartInstance.destroy();
+      financeiroChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Recebido', 'A receber', 'Gastos'],
+          datasets: [{
+            data: [faturamento, aReceber, gastos],
+            backgroundColor: ['#059669', '#0284c7', '#e11d48'],
+            borderRadius: 10, borderSkipped: false, barThickness: 36
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => formatMoeda(c.parsed.y) } } },
+          scales: {
+            y: { beginAtZero: true, ticks: { callback: (v) => 'R$ ' + v, color: '#78716c', font: { size: 11 } }, grid: { color: '#f5f5f4' } },
+            x: { ticks: { color: '#78716c', font: { size: 11 } }, grid: { display: false } }
+          }
         }
-      );
+      });
+
+      const mapaServ = {};
+      pedidos.forEach(p => (p.itens || []).forEach(i => {
+        mapaServ[i.servicoNome] = (mapaServ[i.servicoNome] || 0) + 1;
+      }));
+      const servOrdenado = Object.entries(mapaServ).sort((a, b) => b[1] - a[1]);
+
+      const ctx2 = document.getElementById('servicosBarChart').getContext('2d');
+      if (servicosBarChartInstance) servicosBarChartInstance.destroy();
+      servicosBarChartInstance = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: servOrdenado.length ? servOrdenado.map(i => i[0]) : ['Sem dados'],
+          datasets: [{
+            label: 'Pedidos',
+            data: servOrdenado.length ? servOrdenado.map(i => i[1]) : [0],
+            backgroundColor: ['#c96156', '#a25d79', '#874663', '#d97706', '#059669', '#57534e', '#0891b2'],
+            borderRadius: 10, borderSkipped: false
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { stepSize: 1, color: '#78716c', font: { size: 11 } }, grid: { color: '#f5f5f4' } },
+            y: { ticks: { color: '#78716c', font: { size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+
+      // Soma por tipo de serviço
+      const somaMap = {};
+      pedidos.forEach(p => {
+        (p.itens || []).forEach(i => {
+          if (!somaMap[i.servicoNome]) somaMap[i.servicoNome] = { qtd: 0, pago: 0, aReceber: 0 };
+          somaMap[i.servicoNome].qtd += 1;
+          if (p.status === 'Concluído' && p.pago) somaMap[i.servicoNome].pago += Number(i.valor) || 0;
+          else if (p.status === 'Concluído' && !p.pago) somaMap[i.servicoNome].aReceber += Number(i.valor) || 0;
+        });
+      });
+      const somaOrdenada = Object.entries(somaMap).sort((a, b) => (b[1].pago + b[1].aReceber) - (a[1].pago + a[1].aReceber));
+      document.getElementById('soma-servicos-tbody').innerHTML = somaOrdenada.length ? somaOrdenada.map(([nome, v]) => `
+        <tr class="border-b border-stone-100 last:border-0">
+          <td class="py-2.5 pr-3 font-medium text-stone-800">${nome}</td>
+          <td class="py-2.5 px-2 text-center text-stone-600 tabular-nums">${v.qtd}</td>
+          <td class="py-2.5 px-2 text-right text-emerald-600 tabular-nums">${formatMoeda(v.pago)}</td>
+          <td class="py-2.5 px-2 text-right text-sky-600 tabular-nums">${formatMoeda(v.aReceber)}</td>
+          <td class="py-2.5 pl-2 text-right font-semibold text-stone-900 tabular-nums">${formatMoeda(v.pago + v.aReceber)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" class="py-6 text-center text-stone-400 text-xs">Sem dados.</td></tr>`;
+
+      // Gastos por categoria
+      const catMap = {};
+      materiais.forEach(m => {
+        if (!catMap[m.categoria]) catMap[m.categoria] = { qtd: 0, total: 0 };
+        catMap[m.categoria].qtd += 1;
+        catMap[m.categoria].total += Number(m.total) || 0;
+      });
+      const catOrdenada = Object.entries(catMap).sort((a, b) => b[1].total - a[1].total);
+      document.getElementById('soma-materiais-tbody').innerHTML = catOrdenada.length ? catOrdenada.map(([cat, v]) => `
+        <tr class="border-b border-stone-100 last:border-0">
+          <td class="py-2.5 pr-3"><span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full ${getCategoriaBadgeClass(cat)}">${cat}</span></td>
+          <td class="py-2.5 px-2 text-center text-stone-600 tabular-nums">${v.qtd}</td>
+          <td class="py-2.5 pl-2 text-right font-semibold text-rose-600 tabular-nums">${formatMoeda(v.total)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="3" class="py-6 text-center text-stone-400 text-xs">Sem dados.</td></tr>`;
     }
 
-    function confirmarExclusaoPedido(id) {
-      abrirConfirmacao('Excluir Pedido', 'Deseja realmente excluir este pedido?', () => {
-        pedidos = pedidos.filter(x => x.id !== id);
+    // ==================== SERVIÇOS ====================
+    function renderServicos() {
+      const tbody = document.getElementById('servicos-tbody');
+      if (!tbody) return;
+
+      const contagem = {};
+      pedidos.forEach(p => (p.itens || []).forEach(i => {
+        contagem[i.servicoNome] = (contagem[i.servicoNome] || 0) + 1;
+      }));
+
+      if (!servicos.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-stone-400 text-sm">Nenhum serviço cadastrado. Adicione um serviço na tabela de preços.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = servicos.map(s => `
+        <tr class="table-row-hover hover:bg-stone-50/60">
+          <td class="py-3.5 px-5 font-medium text-stone-800">${s.nome}</td>
+          <td class="py-3.5 px-4 text-right font-semibold text-stone-900 tabular-nums whitespace-nowrap">${formatMoeda(s.valor)}</td>
+          <td class="py-3.5 px-4 text-center text-stone-600 tabular-nums hidden sm:table-cell">${contagem[s.nome] || 0}</td>
+          <td class="py-3.5 px-5 text-right whitespace-nowrap">
+            <button onclick="editarServico('${s.id}')" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 hover:text-brand-600 transition" title="Editar">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+            </button>
+            <button onclick="excluirServico('${s.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-stone-500 hover:text-rose-600 transition" title="Excluir">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== MODAIS ====================
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function abrirConfirmacao(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const btn = document.getElementById('confirm-btn-ok');
+      // remove listeners antigos clonando
+      const clone = btn.cloneNode(true);
+      btn.parentNode.replaceChild(clone, btn);
+      clone.addEventListener('click', () => {
+        closeModal('modal-confirm');
+        if (typeof onConfirm === 'function') onConfirm();
+      });
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    // ==================== PEDIDO ====================
+    function openPedidoModal(pedido) {
+      document.getElementById('form-pedido').reset();
+      document.getElementById('pedido-id').value = '';
+      document.getElementById('pedido-itens').innerHTML = '';
+      document.getElementById('modal-pedido-title').textContent = 'Novo Pedido';
+      document.getElementById('pedido-data-solicitacao').value = getHojeISO();
+      document.getElementById('pedido-pago').checked = false;
+      document.getElementById('pedido-data-pagamento-wrapper').classList.add('hidden');
+      togglePagamentoSection();
+
+      if (pedido) {
+        document.getElementById('modal-pedido-title').textContent = 'Editar Pedido';
+        document.getElementById('pedido-id').value = pedido.id;
+        document.getElementById('pedido-cliente').value = pedido.cliente || '';
+        document.getElementById('pedido-data-solicitacao').value = pedido.dataSolicitacao || getHojeISO();
+        document.getElementById('pedido-data-conclusao').value = pedido.dataConclusao || '';
+        document.getElementById('pedido-status').value = pedido.status || 'Pendente';
+        document.getElementById('pedido-obs').value = pedido.obs || '';
+        document.getElementById('pedido-pago').checked = !!pedido.pago;
+        if (pedido.pago) {
+          document.getElementById('pedido-data-pagamento-wrapper').classList.remove('hidden');
+          document.getElementById('pedido-data-pagamento').value = pedido.dataPagamento || pedido.dataConclusao || getHojeISO();
+        }
+
+        (pedido.itens || []).forEach(it => adicionarItemPedido(it));
+        if (!(pedido.itens || []).length) adicionarItemPedido();
+      } else {
+        adicionarItemPedido();
+      }
+
+      togglePagamentoSection();
+      atualizarTotalPedido();
+      document.getElementById('modal-pedido').classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => document.getElementById('pedido-cliente').focus(), 100);
+    }
+
+    function editarPedido(id) {
+      const p = pedidos.find(x => x.id === id);
+      if (p) openPedidoModal(p);
+    }
+
+    function adicionarItemPedido(item = null) {
+      const wrap = document.getElementById('pedido-itens');
+      const div = document.createElement('div');
+      div.className = 'item-pedido flex items-center gap-2';
+      const opcoes = servicos.map(s => `<option value="${s.nome}" data-valor="${s.valor}">${s.nome} — ${formatMoeda(s.valor)}</option>`).join('');
+      div.innerHTML = `
+        <select class="item-servico flex-1 px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition" onchange="onServicoItemChange(this)">
+          <option value="">Selecione o serviço...</option>
+          ${opcoes}
+        </select>
+        <input type="number" step="0.01" min="0" placeholder="0,00" class="item-valor w-24 px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500 transition" oninput="atualizarTotalPedido()">
+        <button type="button" onclick="removerItemPedido(this)" class="p-2 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition shrink-0" title="Remover">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      `;
+      wrap.appendChild(div);
+
+      if (item) {
+        const sel = div.querySelector('.item-servico');
+        const val = div.querySelector('.item-valor');
+        sel.value = item.servicoNome || '';
+        // se o serviço não está no select, adiciona como opção
+        if (item.servicoNome && ![...sel.options].some(o => o.value === item.servicoNome)) {
+          const opt = document.createElement('option');
+          opt.value = item.servicoNome;
+          opt.textContent = item.servicoNome;
+          opt.dataset.valor = item.valor;
+          sel.appendChild(opt);
+          sel.value = item.servicoNome;
+        }
+        val.value = item.valor != null ? Number(item.valor).toFixed(2) : '';
+      }
+      atualizarTotalPedido();
+    }
+
+    function removerItemPedido(btn) {
+      const wrap = document.getElementById('pedido-itens');
+      btn.closest('.item-pedido').remove();
+      if (!wrap.children.length) adicionarItemPedido();
+      atualizarTotalPedido();
+    }
+
+    function onServicoItemChange(selectEl) {
+      const opt = selectEl.options[selectEl.selectedIndex];
+      const valor = opt?.dataset?.valor;
+      const row = selectEl.closest('.item-pedido');
+      const valInput = row.querySelector('.item-valor');
+      if (valor && valInput) valInput.value = Number(valor).toFixed(2);
+      atualizarTotalPedido();
+    }
+
+    function atualizarTotalPedido() {
+      let total = 0;
+      document.querySelectorAll('#pedido-itens .item-pedido').forEach(row => {
+        const v = Number(row.querySelector('.item-valor')?.value) || 0;
+        total += v;
+      });
+      document.getElementById('pedido-total-display').textContent = formatMoeda(total);
+    }
+
+    function togglePagamentoSection() {
+      const status = document.getElementById('pedido-status').value;
+      const sec = document.getElementById('pedido-pagamento-section');
+      const checkbox = document.getElementById('pedido-pago');
+      if (status === 'Concluído') {
+        sec.classList.remove('hidden');
+      } else {
+        sec.classList.add('hidden');
+        checkbox.checked = false;
+        document.getElementById('pedido-data-pagamento-wrapper').classList.add('hidden');
+      }
+    }
+
+    function toggleDataPagamento() {
+      const cb = document.getElementById('pedido-pago');
+      const wrap = document.getElementById('pedido-data-pagamento-wrapper');
+      if (cb.checked) {
+        wrap.classList.remove('hidden');
+        if (!document.getElementById('pedido-data-pagamento').value)
+          document.getElementById('pedido-data-pagamento').value = getHojeISO();
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function salvarPedido(event) {
+      event.preventDefault();
+      const id = document.getElementById('pedido-id').value;
+      const cliente = document.getElementById('pedido-cliente').value.trim();
+      const dataSolicitacao = document.getElementById('pedido-data-solicitacao').value;
+      const dataConclusao = document.getElementById('pedido-data-conclusao').value;
+      const status = document.getElementById('pedido-status').value;
+      const obs = document.getElementById('pedido-obs').value.trim();
+      const pago = document.getElementById('pedido-pago').checked;
+      const dataPagamento = pago ? (document.getElementById('pedido-data-pagamento').value || dataConclusao || getHojeISO()) : null;
+
+      const itens = [];
+      document.querySelectorAll('#pedido-itens .item-pedido').forEach(row => {
+        const nome = row.querySelector('.item-servico').value;
+        const valor = Number(row.querySelector('.item-valor').value) || 0;
+        if (nome) itens.push({ servicoNome: nome, valor });
+      });
+
+      if (!cliente || !itens.length) {
+        showToast('Preencha o cliente e adicione ao menos um serviço.', 'error');
+        return;
+      }
+
+      const valorTotal = itens.reduce((s, i) => s + i.valor, 0);
+
+      if (id) {
+        const idx = pedidos.findIndex(p => p.id === id);
+        if (idx >= 0) {
+          pedidos[idx] = { ...pedidos[idx], cliente, itens, valor: valorTotal, dataSolicitacao, dataConclusao, status, obs, pago, dataPagamento };
+        }
+      } else {
+        pedidos.push({
+          id: 'ped-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          cliente, itens, valor: valorTotal, dataSolicitacao, dataConclusao, status, obs, pago, dataPagamento
+        });
+      }
+
+      saveData();
+      closeModal('modal-pedido');
+      renderAll();
+      showToast(id ? 'Pedido atualizado!' : 'Pedido salvo!');
+    }
+
+    function excluirPedido(id) {
+      abrirConfirmacao('Excluir pedido', 'Tem certeza que deseja excluir este pedido? Esta ação não pode ser desfeita.', () => {
+        pedidos = pedidos.filter(p => p.id !== id);
         saveData();
         renderAll();
         showToast('Pedido excluído.');
       });
     }
 
-    // ==================== MATERIAIS ====================
-    function renderMateriais() {
-      const mesAtual = getHojeISO().slice(0, 7);
-      const totalGeral = materiais.reduce((s, m) => s + Number(m.total), 0);
-      const totalMes = materiais.filter(m => (m.data || '').startsWith(mesAtual)).reduce((s, m) => s + Number(m.total), 0);
-
-      document.getElementById('mat-stat-total').textContent = formatMoeda(totalGeral);
-      document.getElementById('mat-stat-mes').textContent = formatMoeda(totalMes);
-      document.getElementById('mat-stat-qtd').textContent = materiais.length;
-
-      const busca = document.getElementById('mat-filter-search').value.trim().toLowerCase();
-      const cat = document.getElementById('mat-filter-categoria').value;
-
-      const filtrados = materiais
-        .filter(m => !busca || m.nome.toLowerCase().includes(busca) || (m.fornecedor || '').toLowerCase().includes(busca))
-        .filter(m => cat === 'Todas' || m.categoria === cat)
-        .sort((a, b) => (b.data || '').localeCompare(a.data || ''));
-
-      const tbody = document.getElementById('materiais-tbody-desktop');
-      const cards = document.getElementById('materiais-cards-mobile');
-      const empty = document.getElementById('materiais-empty');
-
-      if (filtrados.length === 0) {
-        tbody.innerHTML = ''; cards.innerHTML = ''; empty.classList.remove('hidden');
-        return;
-      }
-      empty.classList.add('hidden');
-
-      tbody.innerHTML = filtrados.map(m => `
-        <tr class="table-row-hover hover:bg-stone-50/60">
-          <td class="py-3.5 px-5">
-            <p class="font-semibold text-stone-800">${m.nome}</p>
-            ${m.obs ? `<p class="text-xs text-stone-400 truncate max-w-[220px] mt-0.5" title="${m.obs}">${m.obs}</p>` : ''}
-          </td>
-          <td class="py-3.5 px-4">
-            <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoriaBadgeClass(m.categoria)}">${m.categoria}</span>
-          </td>
-          <td class="py-3.5 px-4 text-center text-stone-600 tabular-nums">${m.qtd} ${m.unidade}</td>
-          <td class="py-3.5 px-4 text-stone-500 text-xs tabular-nums">${formatDataBR(m.data)}</td>
-          <td class="py-3.5 px-4 text-stone-500 text-xs">${m.fornecedor || '—'}</td>
-          <td class="py-3.5 px-4 text-right font-semibold text-rose-600 tabular-nums">${formatMoeda(m.total)}</td>
-          <td class="py-3.5 px-5 text-right">
-            <div class="inline-flex items-center gap-1">
-              <button onclick="openMaterialModal('${m.id}')" aria-label="Editar" class="p-2 text-stone-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-              <button onclick="confirmarExclusaoMaterial('${m.id}')" aria-label="Excluir" class="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-            </div>
-          </td>
-        </tr>
-      `).join('');
-
-      cards.innerHTML = filtrados.map(m => `
-        <div class="bg-white rounded-2xl p-4 border border-stone-200/70 shadow-card flex flex-col gap-2.5">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <h4 class="font-semibold text-stone-900">${m.nome}</h4>
-              <span class="inline-flex mt-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium ${getCategoriaBadgeClass(m.categoria)}">${m.categoria}</span>
-            </div>
-            <span class="font-bold text-rose-600 text-sm whitespace-nowrap tabular-nums">${formatMoeda(m.total)}</span>
-          </div>
-          ${m.obs ? `<p class="text-xs text-stone-500 bg-stone-50 rounded-lg px-3 py-2">${m.obs}</p>` : ''}
-          <div class="flex items-center justify-between text-[11px] text-stone-400 border-t border-stone-100 pt-2.5">
-            <span class="tabular-nums">${m.qtd} ${m.unidade} · ${formatDataBR(m.data)}</span>
-            <span class="truncate max-w-[120px]">${m.fornecedor || 'Sem loja'}</span>
-          </div>
-          <div class="flex items-center justify-end gap-1">
-            <button onclick="openMaterialModal('${m.id}')" aria-label="Editar" class="p-2 text-stone-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-            <button onclick="confirmarExclusaoMaterial('${m.id}')" aria-label="Excluir" class="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-          </div>
-        </div>
-      `).join('');
+    function confirmarRecebimentoPagamento(id) {
+      abrirConfirmacao('Marcar como pago', 'Confirmar o recebimento deste valor? Ele será somado ao caixa.', () => {
+        const p = pedidos.find(x => x.id === id);
+        if (p) {
+          p.pago = true;
+          p.dataPagamento = getHojeISO();
+          if (p.status !== 'Concluído') p.status = 'Concluído';
+          saveData();
+          renderAll();
+          showToast('Pagamento registrado no caixa!');
+        }
+      });
     }
 
-    function openMaterialModal(id = null) {
+    // ==================== MATERIAL ====================
+    function openMaterialModal(mat) {
       document.getElementById('form-material').reset();
-      if (id) {
-        const m = materiais.find(x => x.id === id);
-        if (!m) return;
+      document.getElementById('material-id').value = '';
+      document.getElementById('modal-material-title').textContent = 'Novo Gasto';
+      document.getElementById('material-data').value = getHojeISO();
+      document.getElementById('material-qtd').value = '1';
+
+      if (mat) {
         document.getElementById('modal-material-title').textContent = 'Editar Gasto';
-        document.getElementById('material-id').value = m.id;
-        document.getElementById('material-nome').value = m.nome;
-        document.getElementById('material-categoria').value = m.categoria;
-        document.getElementById('material-data').value = m.data;
-        document.getElementById('material-qtd').value = m.qtd;
-        document.getElementById('material-unidade').value = m.unidade;
-        document.getElementById('material-unitario').value = m.unitario || '';
-        document.getElementById('material-total').value = m.total;
-        document.getElementById('material-fornecedor').value = m.fornecedor || '';
-        document.getElementById('material-obs').value = m.obs || '';
+        document.getElementById('material-id').value = mat.id;
+        document.getElementById('material-nome').value = mat.nome || '';
+        document.getElementById('material-categoria').value = mat.categoria || 'Linhas';
+        document.getElementById('material-data').value = mat.data || getHojeISO();
+        document.getElementById('material-qtd').value = mat.qtd || 1;
+        document.getElementById('material-unidade').value = mat.unidade || 'un';
+        document.getElementById('material-unitario').value = mat.unitario != null ? Number(mat.unitario).toFixed(2) : '';
+        document.getElementById('material-total').value = mat.total != null ? Number(mat.total).toFixed(2) : '';
+        document.getElementById('material-fornecedor').value = mat.fornecedor || '';
+        document.getElementById('material-obs').value = mat.obs || '';
       } else {
-        document.getElementById('modal-material-title').textContent = 'Novo Gasto';
-        document.getElementById('material-id').value = '';
-        document.getElementById('material-data').value = getHojeISO();
-        document.getElementById('material-qtd').value = 1;
+        document.getElementById('material-total').value = '';
       }
-      openModal('modal-material');
+
+      document.getElementById('modal-material').classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => document.getElementById('material-nome').focus(), 100);
+    }
+
+    function editarMaterial(id) {
+      const m = materiais.find(x => x.id === id);
+      if (m) openMaterialModal(m);
     }
 
     function calcularTotalMaterial() {
-      const qtd = parseFloat(document.getElementById('material-qtd').value) || 0;
-      const unit = parseFloat(document.getElementById('material-unitario').value);
-      if (!isNaN(unit) && unit >= 0) {
+      const qtd = Number(document.getElementById('material-qtd').value) || 0;
+      const unit = Number(document.getElementById('material-unitario').value) || 0;
+      if (qtd > 0 && unit > 0) {
         document.getElementById('material-total').value = (qtd * unit).toFixed(2);
       }
     }
 
-    function salvarMaterial(e) {
-      e.preventDefault();
+    function salvarMaterial(event) {
+      event.preventDefault();
       const id = document.getElementById('material-id').value;
-      const obj = {
-        id: id || 'mat-' + Date.now(),
-        nome: document.getElementById('material-nome').value.trim(),
-        categoria: document.getElementById('material-categoria').value,
-        data: document.getElementById('material-data').value,
-        qtd: parseFloat(document.getElementById('material-qtd').value) || 1,
-        unidade: document.getElementById('material-unidade').value,
-        unitario: parseFloat(document.getElementById('material-unitario').value) || 0,
-        total: parseFloat(document.getElementById('material-total').value) || 0,
-        fornecedor: document.getElementById('material-fornecedor').value.trim(),
-        obs: document.getElementById('material-obs').value.trim(),
-      };
-      if (id) {
-        const idx = materiais.findIndex(x => x.id === id);
-        if (idx >= 0) materiais[idx] = obj;
-        showToast('Gasto atualizado!');
-      } else {
-        materiais.unshift(obj);
-        showToast('Gasto registrado!');
+      const nome = document.getElementById('material-nome').value.trim();
+      const categoria = document.getElementById('material-categoria').value;
+      const data = document.getElementById('material-data').value;
+      const qtd = Number(document.getElementById('material-qtd').value) || 0;
+      const unidade = document.getElementById('material-unidade').value;
+      const unitario = Number(document.getElementById('material-unitario').value) || 0;
+      const total = Number(document.getElementById('material-total').value) || 0;
+      const fornecedor = document.getElementById('material-fornecedor').value.trim();
+      const obs = document.getElementById('material-obs').value.trim();
+
+      if (!nome || total <= 0) {
+        showToast('Informe o nome e um valor total maior que zero.', 'error');
+        return;
       }
+
+      if (id) {
+        const idx = materiais.findIndex(m => m.id === id);
+        if (idx >= 0) materiais[idx] = { ...materiais[idx], nome, categoria, data, qtd, unidade, unitario, total, fornecedor, obs };
+      } else {
+        materiais.push({
+          id: 'mat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          nome, categoria, data, qtd, unidade, unitario, total, fornecedor, obs
+        });
+      }
+
       saveData();
       closeModal('modal-material');
       renderAll();
+      showToast(id ? 'Gasto atualizado!' : 'Gasto registrado!');
     }
 
-    function confirmarExclusaoMaterial(id) {
-      abrirConfirmacao('Excluir Gasto', 'Deseja realmente excluir este registro de material?', () => {
-        materiais = materiais.filter(x => x.id !== id);
+    function excluirMaterial(id) {
+      abrirConfirmacao('Excluir gasto', 'Tem certeza que deseja excluir este gasto?', () => {
+        materiais = materiais.filter(m => m.id !== id);
         saveData();
         renderAll();
         showToast('Gasto excluído.');
       });
     }
 
-    // ==================== RELATÓRIOS ====================
-    function renderRelatorios() {
-      const concluidos = pedidos.filter(p => p.status === 'Concluído');
-      const receitasPagas = concluidos.filter(p => p.pago).reduce((s, p) => s + Number(p.valor), 0);
-      const aReceber = concluidos.filter(p => !p.pago).reduce((s, p) => s + Number(p.valor), 0);
-      const despesas = materiais.reduce((s, m) => s + Number(m.total), 0);
-      const lucro = receitasPagas - despesas;
-
-      const ctxFin = document.getElementById('financeiroChart').getContext('2d');
-      if (financeiroChartInstance) financeiroChartInstance.destroy();
-      financeiroChartInstance = new Chart(ctxFin, {
-        type: 'bar',
-        data: {
-          labels: ['Caixa (Pago)', 'A Receber', 'Gastos', 'Lucro Líq.'],
-          datasets: [{
-            label: 'R$',
-            data: [receitasPagas, aReceber, despesas, lucro],
-            backgroundColor: [
-              '#059669',
-              '#0284c7',
-              '#e11d48',
-              lucro >= 0 ? '#c96156' : '#9f1239',
-            ],
-            borderRadius: 10,
-            barThickness: 44
-          }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { backgroundColor: '#292524', padding: 10, cornerRadius: 8, callbacks: { label: (ctx) => formatMoeda(ctx.parsed.y) } }
-          },
-          scales: {
-            y: { beginAtZero: true, grid: { color: '#f5f5f4' }, ticks: { callback: v => 'R$ ' + v, color: '#78716c', font: { family: 'Inter', size: 11 } } },
-            x: { grid: { display: false }, ticks: { color: '#78716c', font: { family: 'Inter', size: 11, weight: '500' } } }
-          }
-        }
-      });
-
-      const mapaSrv = {};
-      pedidos.forEach(p => {
-        if (!mapaSrv[p.servicoNome]) mapaSrv[p.servicoNome] = { nome: p.servicoNome, qtd: 0, pago: 0, aReceber: 0, total: 0 };
-        mapaSrv[p.servicoNome].qtd += 1;
-        mapaSrv[p.servicoNome].total += Number(p.valor);
-        if (p.status === 'Concluído') {
-          if (p.pago) mapaSrv[p.servicoNome].pago += Number(p.valor);
-          else mapaSrv[p.servicoNome].aReceber += Number(p.valor);
-        }
-      });
-      const listaSrv = Object.values(mapaSrv).sort((a, b) => b.total - a.total);
-      document.getElementById('soma-servicos-tbody').innerHTML = listaSrv.length ? listaSrv.map(i => `
-        <tr class="table-row-hover hover:bg-stone-50/60">
-          <td class="py-2.5 pr-3 font-medium text-stone-700">${i.nome}</td>
-          <td class="py-2.5 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-600 tabular-nums">${i.qtd}x</span></td>
-          <td class="py-2.5 px-2 text-right text-emerald-600 font-medium tabular-nums">${formatMoeda(i.pago)}</td>
-          <td class="py-2.5 px-2 text-right text-sky-600 font-medium tabular-nums">${formatMoeda(i.aReceber)}</td>
-          <td class="py-2.5 pl-2 text-right font-semibold text-stone-900 tabular-nums">${formatMoeda(i.total)}</td>
-        </tr>
-      `).join('') : `<tr><td colspan="5" class="py-8 text-center text-stone-400 text-sm">Sem pedidos cadastrados.</td></tr>`;
-
-      const topSrv = [...listaSrv].sort((a, b) => b.qtd - a.qtd).slice(0, 6);
-      const ctxBar = document.getElementById('servicosBarChart').getContext('2d');
-      if (servicosBarChartInstance) servicosBarChartInstance.destroy();
-      servicosBarChartInstance = new Chart(ctxBar, {
-        type: 'bar',
-        data: {
-          labels: topSrv.length ? topSrv.map(i => i.nome) : ['Sem dados'],
-          datasets: [{ label: 'Pedidos', data: topSrv.length ? topSrv.map(i => i.qtd) : [0], backgroundColor: '#c96156', hoverBackgroundColor: '#a8473d', borderRadius: 8, barThickness: 20 }]
-        },
-        options: {
-          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { beginAtZero: true, ticks: { stepSize: 1, color: '#78716c', font: { family: 'Inter', size: 11 } }, grid: { color: '#f5f5f4' } },
-            y: { grid: { display: false }, ticks: { color: '#57534e', font: { family: 'Inter', size: 11, weight: '500' } } }
-          }
-        }
-      });
-
-      const mapaMat = {};
-      materiais.forEach(m => {
-        if (!mapaMat[m.categoria]) mapaMat[m.categoria] = { cat: m.categoria, qtd: 0, total: 0 };
-        mapaMat[m.categoria].qtd += 1;
-        mapaMat[m.categoria].total += Number(m.total);
-      });
-      const listaMat = Object.values(mapaMat).sort((a, b) => b.total - a.total);
-      document.getElementById('soma-materiais-tbody').innerHTML = listaMat.length ? listaMat.map(i => `
-        <tr class="table-row-hover hover:bg-stone-50/60">
-          <td class="py-2.5 pr-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium ${getCategoriaBadgeClass(i.cat)}">${i.cat}</span></td>
-          <td class="py-2.5 px-2 text-center text-stone-600 tabular-nums">${i.qtd}</td>
-          <td class="py-2.5 pl-2 text-right font-semibold text-rose-600 tabular-nums">${formatMoeda(i.total)}</td>
-        </tr>
-      `).join('') : `<tr><td colspan="3" class="py-8 text-center text-stone-400 text-sm">Sem gastos registrados.</td></tr>`;
-    }
-
-    // ==================== SERVIÇOS ====================
-    function renderServicos() {
-      const tbody = document.getElementById('servicos-tbody');
-      tbody.innerHTML = servicos.length ? servicos.map(s => {
-        const qtd = pedidos.filter(p => p.servicoNome === s.nome).length;
-        return `
-          <tr class="table-row-hover hover:bg-stone-50/60">
-            <td class="py-3.5 px-5 font-medium text-stone-800">${s.nome}</td>
-            <td class="py-3.5 px-4 text-right font-semibold text-brand-600 tabular-nums">${formatMoeda(s.valor)}</td>
-            <td class="py-3.5 px-4 text-center hidden sm:table-cell">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-600 tabular-nums">${qtd}</span>
-            </td>
-            <td class="py-3.5 px-5 text-right">
-              <div class="inline-flex items-center gap-1">
-                <button onclick="openServicoModal('${s.id}')" aria-label="Editar" class="p-2 text-stone-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                <button onclick="confirmarExclusaoServico('${s.id}')" aria-label="Excluir" class="p-2 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('') : `<tr><td colspan="4" class="py-10 text-center text-stone-400 text-sm">Nenhum serviço cadastrado.</td></tr>`;
-    }
-
-    function openServicoModal(id = null) {
+    // ==================== SERVIÇO ====================
+    function openServicoModal(serv) {
       document.getElementById('form-servico').reset();
-      if (id) {
-        const s = servicos.find(x => x.id === id);
-        if (!s) return;
+      document.getElementById('servico-id').value = '';
+      document.getElementById('modal-servico-title').textContent = 'Novo Serviço';
+
+      if (serv) {
         document.getElementById('modal-servico-title').textContent = 'Editar Serviço';
-        document.getElementById('servico-id').value = s.id;
-        document.getElementById('servico-nome').value = s.nome;
-        document.getElementById('servico-valor').value = s.valor;
-      } else {
-        document.getElementById('modal-servico-title').textContent = 'Novo Serviço';
-        document.getElementById('servico-id').value = '';
+        document.getElementById('servico-id').value = serv.id;
+        document.getElementById('servico-nome').value = serv.nome || '';
+        document.getElementById('servico-valor').value = serv.valor != null ? Number(serv.valor).toFixed(2) : '';
       }
-      openModal('modal-servico');
+
+      document.getElementById('modal-servico').classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => document.getElementById('servico-nome').focus(), 100);
     }
 
-    function salvarServico(e) {
-      e.preventDefault();
+    function editarServico(id) {
+      const s = servicos.find(x => x.id === id);
+      if (s) openServicoModal(s);
+    }
+
+    function salvarServico(event) {
+      event.preventDefault();
       const id = document.getElementById('servico-id').value;
       const nome = document.getElementById('servico-nome').value.trim();
-      const valor = parseFloat(document.getElementById('servico-valor').value) || 0;
+      const valor = Number(document.getElementById('servico-valor').value) || 0;
+
+      if (!nome) { showToast('Informe o nome do serviço.', 'error'); return; }
+
       if (id) {
-        const idx = servicos.findIndex(x => x.id === id);
-        if (idx >= 0) servicos[idx] = { id, nome, valor };
-        showToast('Serviço atualizado!');
+        const idx = servicos.findIndex(s => s.id === id);
+        if (idx >= 0) servicos[idx] = { ...servicos[idx], nome, valor };
       } else {
-        servicos.push({ id: 'srv-' + Date.now(), nome, valor });
-        showToast('Serviço adicionado!');
+        servicos.push({ id: 'srv-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7), nome, valor });
       }
+
       saveData();
       closeModal('modal-servico');
       renderAll();
+      showToast(id ? 'Serviço atualizado!' : 'Serviço adicionado!');
     }
 
-    function confirmarExclusaoServico(id) {
-      abrirConfirmacao('Excluir Serviço', 'Remover este serviço da tabela de preços?', () => {
-        servicos = servicos.filter(x => x.id !== id);
+    function excluirServico(id) {
+      abrirConfirmacao('Excluir serviço', 'Tem certeza que deseja excluir este serviço da tabela de preços?', () => {
+        servicos = servicos.filter(s => s.id !== id);
         saveData();
         renderAll();
-        showToast('Serviço removido.');
+        showToast('Serviço excluído.');
       });
     }
 
-    // ==================== EXPORT / BACKUP ====================
-    function exportCSV() {
-      const header = ['Tipo', 'Data', 'Descrição', 'Categoria/Serviço', 'Valor (R$)', 'Status', 'Pagamento', 'Data Pagamento'];
-      const rowsPedidos = pedidos.map(p => [
-        'Pedido', p.dataSolicitacao, `"${p.cliente}"`, `"${p.servicoNome}"`,
-        p.valor.toFixed(2).replace('.', ','), p.status,
-        p.status === 'Concluído' ? (p.pago ? 'Pago' : 'A receber') : '—',
-        p.dataPagamento || ''
-      ].join(';'));
-      const rowsMateriais = materiais.map(m => [
-        'Gasto Material', m.data, `"${m.nome}"`, `"${m.categoria}"`,
-        (-m.total).toFixed(2).replace('.', ','), `${m.qtd} ${m.unidade}`, '—', ''
-      ].join(';'));
-      const csv = '\uFEFF' + [header.join(';'), ...rowsPedidos, ...rowsMateriais].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    // ==================== SAQUE ====================
+    function openSaqueModal(saque) {
+      document.getElementById('form-saque').reset();
+      document.getElementById('saque-id').value = '';
+      document.getElementById('modal-saque-title').textContent = 'Sacar do Caixa';
+      document.getElementById('saque-data').value = getHojeISO();
+
+      if (saque) {
+        document.getElementById('modal-saque-title').textContent = 'Editar Saque';
+        document.getElementById('saque-id').value = saque.id;
+        document.getElementById('saque-valor').value = saque.valor != null ? Number(saque.valor).toFixed(2) : '';
+        document.getElementById('saque-data').value = saque.data || getHojeISO();
+        document.getElementById('saque-descricao').value = saque.descricao || '';
+      }
+
+      document.getElementById('modal-saque').classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => document.getElementById('saque-valor').focus(), 100);
+    }
+
+    function salvarSaque(event) {
+      event.preventDefault();
+      const id = document.getElementById('saque-id').value;
+      const valor = Number(document.getElementById('saque-valor').value) || 0;
+      const data = document.getElementById('saque-data').value;
+      const descricao = document.getElementById('saque-descricao').value.trim();
+
+      if (valor <= 0) { showToast('Informe um valor maior que zero.', 'error'); return; }
+
+      if (id) {
+        const idx = saques.findIndex(q => q.id === id);
+        if (idx >= 0) saques[idx] = { ...saques[idx], valor, data, descricao };
+      } else {
+        saques.push({ id: 'saq-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7), valor, data, descricao });
+      }
+
+      saveData();
+      closeModal('modal-saque');
+      renderAll();
+      showToast(id ? 'Saque atualizado!' : 'Saque registrado!');
+    }
+
+    function excluirSaque(id) {
+      abrirConfirmacao('Excluir saque', 'Tem certeza que deseja excluir este saque?', () => {
+        saques = saques.filter(q => q.id !== id);
+        saveData();
+        renderAll();
+        showToast('Saque excluído.');
+      });
+    }
+
+    // ==================== NOTA FISCAL ====================
+    function populateNotaFiscalSelect() {
+      const sel = document.getElementById('nf-pedido');
+      if (!sel) return;
+      const current = sel.value || '';
+      const ordenados = [...pedidos].sort((a, b) => (b.dataSolicitacao || '').localeCompare(a.dataSolicitacao || ''));
+      sel.innerHTML = `<option value="">— Selecione um pedido —</option>` +
+        ordenados.map(p => `<option value="${p.id}">${p.cliente} — ${pedidoServicosTexto(p)} — ${formatMoeda(p.valor)}</option>`).join('');
+      if (ordenados.some(p => p.id === current)) sel.value = current;
+    }
+
+    function renderNotaFiscal() {
+      const sel = document.getElementById('nf-pedido');
+      const docEl = document.getElementById('nf-doc');
+      if (!sel || !docEl) return;
+
+      const id = sel.value;
+      const pedido = pedidos.find(p => p.id === id);
+      if (!pedido) {
+        docEl.innerHTML = `
+          <div class="text-center py-16 text-stone-400">
+            <div class="w-16 h-16 rounded-2xl bg-stone-100 flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="receipt" class="w-7 h-7"></i>
+            </div>
+            <p class="font-medium text-stone-600">Selecione um pedido acima</p>
+            <p class="text-sm mt-1">O recibo será gerado aqui com nome do cliente, serviços e valor total.</p>
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      const numero = (document.getElementById('nf-numero')?.value || '').trim() || `NF-${pedido.id.split('-')[1] || '0001'}`;
+      const descExtra = (document.getElementById('nf-descricao')?.value || '').trim();
+      const itens = pedido.itens || [];
+      const dataEmissao = pedido.dataConclusao || pedido.dataSolicitacao || getHojeISO();
+      const valorTotal = Number(pedido.valor) || 0;
+
+      const itensHTML = itens.map(i => `
+        <tr class="border-b border-stone-100">
+          <td class="py-2.5 text-sm text-stone-800">${i.servicoNome}</td>
+          <td class="py-2.5 text-sm text-stone-500 text-center whitespace-nowrap">1</td>
+          <td class="py-2.5 text-sm text-stone-800 text-right tabular-nums whitespace-nowrap">${formatMoeda(i.valor)}</td>
+        </tr>`).join('');
+
+      const statusPag = pedido.status === 'Concluído' && pedido.pago
+        ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+             <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+             Pago em ${formatDataBR(pedido.dataPagamento)}
+           </span>`
+        : `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
+             <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+             ${pedido.status === 'Concluído' ? 'A receber' : pedido.status}
+           </span>`;
+
+      docEl.innerHTML = `
+        <div class="border border-stone-200 rounded-2xl overflow-hidden">
+          <!-- Cabeçalho -->
+          <div class="px-6 sm:px-8 py-6 border-b border-stone-200 bg-stone-50/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-soft">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+              </div>
+              <div>
+                <h1 class="font-display text-xl font-bold text-stone-900 tracking-tight">AteliêPro</h1>
+                <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.14em]">Gestão de Costura</p>
+              </div>
+            </div>
+            <div class="text-left sm:text-right">
+              <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.12em]">Documento</p>
+              <p class="font-display text-lg font-bold text-stone-900 tracking-tight">Recibo de Serviço</p>
+              <p class="text-xs text-stone-500 mt-0.5 tabular-nums">Nº ${numero}</p>
+            </div>
+          </div>
+
+          <!-- Cliente e emissão -->
+          <div class="px-6 sm:px-8 py-5 grid grid-cols-1 sm:grid-cols-2 gap-4 border-b border-stone-100">
+            <div>
+              <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.12em] mb-1">Cliente</p>
+              <p class="text-base font-semibold text-stone-900">${pedido.cliente}</p>
+            </div>
+            <div class="sm:text-right">
+              <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.12em] mb-1">Data de emissão</p>
+              <p class="text-base font-semibold text-stone-900 tabular-nums">${formatDataBR(dataEmissao)}</p>
+            </div>
+          </div>
+
+          <!-- Itens -->
+          <div class="px-6 sm:px-8 py-5">
+            <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.12em] mb-3">Descrição dos serviços</p>
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-stone-200 text-[10px] font-semibold text-stone-500 uppercase tracking-[0.08em]">
+                  <th class="pb-2">Serviço</th>
+                  <th class="pb-2 text-center">Qtd.</th>
+                  <th class="pb-2 text-right">Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${itensHTML || `<tr><td colspan="3" class="py-4 text-sm text-stone-400 text-center">Nenhum item.</td></tr>`}
+              </tbody>
+            </table>
+
+            ${descExtra ? `
+              <div class="mt-4 pt-3 border-t border-dashed border-stone-200">
+                <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.12em] mb-1">Observações</p>
+                <p class="text-sm text-stone-700 whitespace-pre-line">${descExtra.replace(/</g, '&lt;')}</p>
+              </div>` : ''}
+
+            ${pedido.obs ? `
+              <div class="mt-3">
+                <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.12em] mb-1">Notas do pedido</p>
+                <p class="text-sm text-stone-700 whitespace-pre-line">${pedido.obs.replace(/</g, '&lt;')}</p>
+              </div>` : ''}
+          </div>
+
+          <!-- Total + status -->
+          <div class="px-6 sm:px-8 py-5 bg-stone-50/60 border-t border-stone-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              ${statusPag}
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.12em] mb-1">Valor total</p>
+              <p class="font-display text-2xl font-bold text-stone-900 tracking-tight tabular-nums">${formatMoeda(valorTotal)}</p>
+            </div>
+          </div>
+
+          <!-- Rodapé / assinatura -->
+          <div class="px-6 sm:px-8 py-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+              <div class="border-t border-stone-300 pt-2">
+                <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.12em]">Assinatura do cliente</p>
+              </div>
+              <div class="border-t border-stone-300 pt-2">
+                <p class="text-[10px] font-semibold text-stone-400 uppercase tracking-[0.12em]">AteliêPro</p>
+              </div>
+            </div>
+            <p class="text-[10px] text-stone-400 mt-6 text-center">Documento emitido por AteliêPro — Gestão de Costura · ${formatDataBR(dataEmissao)}</p>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function imprimirNotaFiscal() {
+      const id = document.getElementById('nf-pedido')?.value;
+      if (!id) { showToast('Selecione um pedido para imprimir.', 'error'); return; }
+      document.body.classList.add('printing-nf');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-nf'), 300);
+    }
+
+    function baixarNotaHTML() {
+      const id = document.getElementById('nf-pedido')?.value;
+      const pedido = pedidos.find(p => p.id === id);
+      if (!pedido) { showToast('Selecione um pedido para baixar.', 'error'); return; }
+      const docHTML = document.getElementById('nf-doc').innerHTML;
+      const full = `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recibo — ${pedido.cliente}</title>
+<script src="https://cdn.tailwindcss.com"><\/script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:wght@600;700;900&display=swap" rel="stylesheet">
+<style>body{font-family:'Inter',sans-serif;background:#F7F4F1;padding:24px}.font-display{font-family:'Fraunces',Georgia,serif}</style>
+</head><body><div class="max-w-2xl mx-auto bg-white rounded-2xl p-6">${docHTML}</div></body></html>`;
+      const blob = new Blob([full], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `relatorio-ateliepro-${getHojeISO()}.csv`;
+      a.download = `recibo-${(pedido.cliente || 'cliente').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Recibo baixado em HTML.');
+    }
+
+    // ==================== EXPORT / IMPORT ====================
+    function exportCSV() {
+      const linhas = [];
+      linhas.push(['Tipo', 'Cliente/Material', 'Data', 'Status/Categoria', 'Valor']);
+      pedidos.forEach(p => {
+        linhas.push(['Pedido', p.cliente, p.dataSolicitacao || '', p.status, String(Number(p.valor).toFixed(2)).replace('.', ',')]);
+      });
+      materiais.forEach(m => {
+        linhas.push(['Gasto', m.nome, m.data || '', m.categoria, String(Number(m.total).toFixed(2)).replace('.', ',')]);
+      });
+      saques.forEach(q => {
+        linhas.push(['Saque', q.descricao || '', q.data || '', 'Saque', String(Number(q.valor).toFixed(2)).replace('.', ',')]);
+      });
+      const csv = linhas.map(l => l.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ateliepro-relatorio-${getHojeISO()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('CSV exportado!');
     }
 
     function exportJSON() {
-      const data = JSON.stringify({ servicos, pedidos, materiais, exportedAt: new Date().toISOString() }, null, 2);
-      const blob = new Blob([data], { type: 'application/json' });
+      const data = { servicos, pedidos, materiais, saques, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `backup-ateliepro-${getHojeISO()}.json`;
+      a.download = `ateliepro-backup-${getHojeISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Backup JSON baixado!');
     }
 
     function importJSON(event) {
-      const file = event.target.files[0];
+      const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.servicos) && Array.isArray(parsed.pedidos)) {
-            servicos = parsed.servicos;
-            pedidos = parsed.pedidos;
-            materiais = Array.isArray(parsed.materiais) ? parsed.materiais : [];
+          const data = JSON.parse(e.target.result);
+          abrirConfirmacao('Restaurar backup', 'Isso substituirá todos os dados atuais. Deseja continuar?', () => {
+            if (Array.isArray(data.servicos)) servicos = data.servicos;
+            if (Array.isArray(data.pedidos)) pedidos = data.pedidos;
+            if (Array.isArray(data.materiais)) materiais = data.materiais;
+            if (Array.isArray(data.saques)) saques = data.saques;
             migrateData();
             saveData();
             renderAll();
             showToast('Backup restaurado!');
-          } else {
-            showToast('Arquivo JSON inválido.', 'error');
-          }
-        } catch {
-          showToast('Erro ao ler o arquivo.', 'error');
+          });
+        } catch (err) {
+          showToast('Arquivo inválido.', 'error');
         }
+        event.target.value = '';
       };
       reader.readAsText(file);
-      event.target.value = '';
     }
 
     function confirmarResetDados() {
-      abrirConfirmacao('Restaurar Exemplos', 'Isso substituirá seus dados atuais pelos exemplos iniciais. Continuar?', () => {
+      abrirConfirmacao('Restaurar exemplos', 'Isso apaga todos os dados atuais e restaura os dados de exemplo. Deseja continuar?', () => {
         servicos = [...DEFAULT_SERVICOS];
         pedidos = [...DEFAULT_PEDIDOS];
         materiais = [...DEFAULT_MATERIAIS];
+        saques = [];
         saveData();
         renderAll();
-        showToast('Exemplos restaurados!');
+        showToast('Dados de exemplo restaurados!');
       });
     }
-
-    // ==================== MODAIS ====================
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-      lucide.createIcons();
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-      const anyOpen = ['modal-pedido', 'modal-material', 'modal-servico', 'modal-confirm']
-        .some(m => !document.getElementById(m).classList.contains('hidden'));
-      if (!anyOpen) document.body.style.overflow = '';
-    }
-
-    function abrirConfirmacao(titulo, msg, callback) {
-      document.getElementById('confirm-title').textContent = titulo;
-      document.getElementById('confirm-message').textContent = msg;
-      confirmCallback = callback;
-      openModal('modal-confirm');
-    }
-
-    document.getElementById('confirm-btn-ok').addEventListener('click', () => {
-      if (confirmCallback) confirmCallback();
-      confirmCallback = null;
-      closeModal('modal-confirm');
-    });
-
-    ['modal-pedido', 'modal-material', 'modal-servico', 'modal-confirm'].forEach(id => {
-      document.getElementById(id).addEventListener('click', (e) => {
-        if (e.target.id === id) closeModal(id);
-      });
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        ['modal-pedido', 'modal-material', 'modal-servico', 'modal-confirm'].forEach(id => {
-          if (!document.getElementById(id).classList.contains('hidden')) closeModal(id);
-        });
-      }
-    });
 
     // ==================== INIT ====================
-    window.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', () => {
       loadData();
+      autoSyncEnabled = localStorage.getItem(STORAGE_KEY_AUTO_SYNC) !== '0';
+      document.querySelectorAll('#toggle-autosync-desktop, #toggle-autosync-relatorios').forEach(el => el.checked = autoSyncEnabled);
+      refreshCloudUI();
+      renderAll();
       navigate('dashboard');
-      updateCloudBadges({
-        ready: false,
-        online: navigator.onLine,
-        saving: false,
-        downloading: false,
-        dirty: localStorage.getItem(STORAGE_KEY_DIRTY) === '1',
-        autoSyncEnabled: localStorage.getItem(STORAGE_KEY_AUTO_SYNC) !== '0',
-        countdown: 20,
-        lastSync: localStorage.getItem(STORAGE_KEY_LAST_CLOUD_SYNC) || null,
-        error: null,
-        uid: null
+
+      // fecha modais com ESC
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          ['modal-pedido', 'modal-material', 'modal-servico', 'modal-saque', 'modal-confirm'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
+          });
+        }
+      });
+
+      // click no backdrop fecha modais (exceto confirm)
+      ['modal-pedido', 'modal-material', 'modal-servico', 'modal-saque'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', (e) => {
+          if (e.target === el) el.classList.add('hidden');
+        });
       });
     });
   </script>
-
-  <!-- ==================== SCRIPT NUVEM (Firebase + Auto-Sync 20s) ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getFirestore, doc, getDoc, getDocFromServer, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyA82JdAU7RdXdlZErGUST5PQVXzd7z6k28",
-      authDomain: "atelie-andrea.firebaseapp.com",
-      projectId: "atelie-andrea",
-      storageBucket: "atelie-andrea.firebasestorage.app",
-      messagingSenderId: "593502376318",
-      appId: "1:593502376318:web:0b1776128c4960ab48e32f",
-      measurementId: "G-Q5HEEFR3WB"
-    };
-
-    const LOCAL_TS_KEY = 'ateliepro_lastLocalChange';
-    const DIRTY_KEY = 'ateliepro_dirty';
-    const AUTO_SYNC_KEY = 'ateliepro_autoSyncEnabled';
-    const LAST_SYNC_KEY = 'ateliepro_lastCloudSync';
-    const AUTO_SYNC_INTERVAL_SEC = 20;
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const auth = getAuth(app);
-
-    let autoSyncEnabled = localStorage.getItem(AUTO_SYNC_KEY) !== '0';
-    let isDirty = localStorage.getItem(DIRTY_KEY) === '1';
-    let localChangeSeq = isDirty ? 1 : 0;
-    let countdownSec = AUTO_SYNC_INTERVAL_SEC;
-    let userDocRef = null;
-    let inFlightWritePromise = null;
-    let isPulling = false;
-    let queuedWrite = false;
-    let queuedManualReason = null;
-    let unsubscribeSnapshot = null;
-    let autoSyncTicker = null;
-    let initialized = false;
-    let lastOwnWriteId = null;
-    let lastAppliedCloudTs = 0;
-
-    const savedLastSync = localStorage.getItem(LAST_SYNC_KEY);
-    const cloudState = {
-      ready: false,
-      online: navigator.onLine,
-      saving: false,
-      downloading: false,
-      dirty: isDirty,
-      autoSyncEnabled,
-      countdown: countdownSec,
-      lastSync: savedLastSync ? new Date(savedLastSync) : null,
-      error: null,
-      uid: null,
-    };
-
-    function emit(patch = {}) {
-      Object.assign(cloudState, patch);
-      window.dispatchEvent(new CustomEvent('cloud-status', { detail: { ...cloudState } }));
-    }
-
-    function notifyToast(msg, type = 'success') {
-      if (typeof window.__showToast === 'function') window.__showToast(msg, type);
-    }
-
-    function formatHoraCurta(d) {
-      if (!d || isNaN(d.getTime())) return '';
-      return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    }
-
-    // ==================== ENVIO PARA NUVEM ====================
-    async function uploadToCloudNow(reason = 'manual') {
-      const isManual = reason === 'manual';
-      if (!userDocRef) {
-        if (isManual) notifyToast('Aguardando conexão com o Firebase...', 'info');
-        return false;
-      }
-      if (!navigator.onLine) {
-        emit({ online: false });
-        if (isManual) notifyToast('Sem internet. Alterações salvas no aparelho.', 'error');
-        return false;
-      }
-      if (inFlightWritePromise) {
-        queuedWrite = true;
-        if (isManual) queuedManualReason = 'manual';
-        return inFlightWritePromise;
-      }
-
-      const writeRev = localChangeSeq;
-      const payload = typeof window.__getAppData === 'function'
-        ? window.__getAppData()
-        : { servicos: [], pedidos: [], materiais: [] };
-      const writeId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      const nowMs = Date.now();
-
-      emit({ saving: true, error: null });
-
-      inFlightWritePromise = (async () => {
-        try {
-          await setDoc(userDocRef, {
-            servicos: payload.servicos || [],
-            pedidos: payload.pedidos || [],
-            materiais: payload.materiais || [],
-            updatedAt: serverTimestamp(),
-            clientUpdatedAt: nowMs,
-            clientWriteId: writeId,
-            lastSyncReason: reason,
-            schemaVersion: 2,
-          }, { merge: true });
-
-          lastOwnWriteId = writeId;
-          const savedDate = new Date();
-          localStorage.setItem(LAST_SYNC_KEY, savedDate.toISOString());
-
-          if (localChangeSeq === writeRev) {
-            isDirty = false;
-            localStorage.setItem(DIRTY_KEY, '0');
-            localStorage.setItem(LOCAL_TS_KEY, String(nowMs));
-          } else {
-            isDirty = true;
-            localStorage.setItem(DIRTY_KEY, '1');
-          }
-
-          countdownSec = AUTO_SYNC_INTERVAL_SEC;
-          emit({
-            saving: false,
-            dirty: isDirty,
-            lastSync: savedDate,
-            countdown: countdownSec,
-            error: null,
-          });
-
-          if (isManual) {
-            notifyToast(`Enviado para a nuvem (${formatHoraCurta(savedDate)})!`, 'success');
-          }
-          return true;
-        } catch (err) {
-          console.error('[cloud] falha ao salvar:', err);
-          emit({
-            saving: false,
-            dirty: isDirty,
-            error: err?.message || 'Falha ao salvar',
-          });
-          if (isManual) {
-            notifyToast('Erro ao enviar para a nuvem. Dados salvos localmente.', 'error');
-          }
-          return false;
-        } finally {
-          inFlightWritePromise = null;
-          if (queuedWrite) {
-            const nextReason = queuedManualReason || 'auto-20s';
-            queuedWrite = false;
-            queuedManualReason = null;
-            uploadToCloudNow(nextReason);
-          }
-        }
-      })();
-
-      return inFlightWritePromise;
-    }
-
-    // ==================== DOWNLOAD DO ÚLTIMO SALVAMENTO ====================
-    async function pullFromCloudNow(reason = 'manual', { silentIfUnchanged = false, isInitial = false } = {}) {
-      const isManual = reason === 'manual';
-      if (!userDocRef) {
-        if (isManual) notifyToast('Aguardando conexão com o Firebase...', 'info');
-        return false;
-      }
-      if (!navigator.onLine) {
-        emit({ online: false });
-        if (isManual) notifyToast('Sem internet para baixar da nuvem.', 'error');
-        return false;
-      }
-      if (isPulling) return false;
-      if (inFlightWritePromise) {
-        try { await inFlightWritePromise; } catch {}
-      }
-
-      isPulling = true;
-      if (isManual || isInitial) {
-        emit({ downloading: true, error: null });
-      }
-
-      try {
-        let snap;
-        try {
-          snap = await getDocFromServer(userDocRef);
-        } catch (serverErr) {
-          if (isInitial) {
-            snap = await getDoc(userDocRef);
-          } else {
-            throw serverErr;
-          }
-        }
-
-        if (!snap.exists()) {
-          if (isInitial) {
-            await uploadToCloudNow('init');
-          } else if (isManual) {
-            notifyToast('Nenhum backup na nuvem ainda. Enviando dados atuais...', 'info');
-            await uploadToCloudNow('manual');
-          }
-          return true;
-        }
-
-        const cloudData = snap.data();
-        const cloudTs = cloudData.updatedAt?.toDate?.()?.getTime() || Number(cloudData.clientUpdatedAt || 0);
-        const localDirty = isDirty || localStorage.getItem(DIRTY_KEY) === '1';
-        const localTs = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
-
-        if (isInitial) {
-          if (localDirty && localTs > cloudTs) {
-            isDirty = true;
-            emit({ downloading: false, dirty: true, ready: true });
-            await uploadToCloudNow('init-flush');
-            notifyToast('Alterações pendentes enviadas para a nuvem!', 'info');
-            return true;
-          }
-
-          if (typeof window.__applyCloudData === 'function') {
-            window.__applyCloudData({
-              servicos: cloudData.servicos || [],
-              pedidos: cloudData.pedidos || [],
-              materiais: cloudData.materiais || [],
-            }, cloudTs);
-          }
-          isDirty = false;
-          if (cloudTs) lastAppliedCloudTs = Math.max(lastAppliedCloudTs, cloudTs);
-          const syncedDate = cloudTs ? new Date(cloudTs) : new Date();
-          localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
-          countdownSec = AUTO_SYNC_INTERVAL_SEC;
-          emit({
-            downloading: false,
-            dirty: false,
-            lastSync: syncedDate,
-            countdown: countdownSec,
-            ready: true,
-            error: null,
-          });
-          notifyToast(`Último salvamento baixado (${formatHoraCurta(syncedDate)})!`, 'success');
-          return true;
-        }
-
-        if (isManual) {
-          if (typeof window.__applyCloudData === 'function') {
-            window.__applyCloudData({
-              servicos: cloudData.servicos || [],
-              pedidos: cloudData.pedidos || [],
-              materiais: cloudData.materiais || [],
-            }, cloudTs);
-          }
-          isDirty = false;
-          if (cloudTs) lastAppliedCloudTs = Math.max(lastAppliedCloudTs, cloudTs);
-          const syncedDate = cloudTs ? new Date(cloudTs) : new Date();
-          localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
-          countdownSec = AUTO_SYNC_INTERVAL_SEC;
-          emit({
-            downloading: false,
-            dirty: false,
-            lastSync: syncedDate,
-            countdown: countdownSec,
-            error: null,
-          });
-          notifyToast(`Último salvamento baixado (${formatHoraCurta(syncedDate)})!`, 'success');
-          return true;
-        }
-
-        // Checagem silenciosa do ciclo de 20s quando não há alterações locais pendentes
-        if (!localDirty && cloudTs > lastAppliedCloudTs && cloudData.clientWriteId !== lastOwnWriteId) {
-          if (typeof window.__applyCloudData === 'function') {
-            window.__applyCloudData({
-              servicos: cloudData.servicos || [],
-              pedidos: cloudData.pedidos || [],
-              materiais: cloudData.materiais || [],
-            }, cloudTs);
-          }
-          lastAppliedCloudTs = cloudTs;
-          const syncedDate = new Date(cloudTs);
-          localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
-          emit({ dirty: false, lastSync: syncedDate, error: null });
-          if (!silentIfUnchanged) {
-            notifyToast(`Atualizado da nuvem (${formatHoraCurta(syncedDate)})!`, 'info');
-          }
-        } else if (!localDirty && !cloudState.lastSync && cloudTs) {
-          const syncedDate = new Date(cloudTs);
-          localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
-          emit({ lastSync: syncedDate, error: null });
-        }
-
-        return true;
-      } catch (err) {
-        console.error('[cloud] falha ao baixar:', err);
-        emit({
-          downloading: false,
-          ready: true,
-          error: isInitial ? 'Erro ao carregar (modo offline)' : (err?.message || 'Erro ao baixar'),
-        });
-        if (isManual) notifyToast('Erro ao baixar da nuvem.', 'error');
-        return false;
-      } finally {
-        isPulling = false;
-        if (cloudState.downloading) emit({ downloading: false });
-      }
-    }
-
-    // ==================== CICLO AUTO-SYNC 20s ====================
-    function startAutoSyncTicker() {
-      if (autoSyncTicker) clearInterval(autoSyncTicker);
-      autoSyncTicker = setInterval(() => {
-        if (!autoSyncEnabled || !navigator.onLine || !userDocRef) return;
-        if (cloudState.saving || cloudState.downloading) return;
-
-        countdownSec -= 1;
-        if (countdownSec <= 0) {
-          countdownSec = AUTO_SYNC_INTERVAL_SEC;
-          emit({ countdown: countdownSec });
-          if (isDirty) {
-            uploadToCloudNow('auto-20s');
-          } else {
-            pullFromCloudNow('auto-check', { silentIfUnchanged: true });
-          }
-        } else {
-          emit({ countdown: countdownSec });
-        }
-      }, 1000);
-    }
-
-    // ==================== PONTE GLOBAL ====================
-    window.__markLocalDirty = () => {
-      localChangeSeq += 1;
-      isDirty = true;
-      emit({ dirty: true, error: null });
-    };
-
-    window.__cloudSyncNow = () => uploadToCloudNow('manual');
-    window.__cloudPullNow = () => pullFromCloudNow('manual');
-    window.__cloudSaveMigration = () => {
-      if (isDirty) uploadToCloudNow('migration');
-    };
-    window.__setAutoSyncEnabled = (enabled) => {
-      autoSyncEnabled = !!enabled;
-      countdownSec = AUTO_SYNC_INTERVAL_SEC;
-      emit({ autoSyncEnabled, countdown: countdownSec });
-    };
-
-    // ==================== INICIALIZAÇÃO FIREBASE ====================
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        try { await signInAnonymously(auth); }
-        catch (err) {
-          console.error('[cloud] auth falhou:', err);
-          emit({ error: 'Autenticação indisponível' });
-        }
-        return;
-      }
-
-      if (initialized) return;
-      initialized = true;
-
-      emit({ uid: user.uid });
-      userDocRef = doc(db, 'users', user.uid, 'atelie', 'app');
-
-      // Ao entrar novamente no app, baixa automaticamente o último salvamento do servidor
-      await pullFromCloudNow('initial', { isInitial: true });
-      emit({ ready: true });
-
-      startAutoSyncTicker();
-
-      if (unsubscribeSnapshot) unsubscribeSnapshot();
-      unsubscribeSnapshot = onSnapshot(userDocRef, (snap) => {
-        if (!snap.exists()) return;
-        if (snap.metadata.hasPendingWrites) return;
-        if (isDirty || inFlightWritePromise || isPulling) return;
-
-        const data = snap.data();
-        if (data.clientWriteId && data.clientWriteId === lastOwnWriteId) return;
-        const cloudTs = data.updatedAt?.toDate?.()?.getTime() || Number(data.clientUpdatedAt || 0);
-        if (cloudTs && cloudTs <= lastAppliedCloudTs) return;
-
-        if (typeof window.__applyCloudData === 'function') {
-          window.__applyCloudData({
-            servicos: data.servicos || [],
-            pedidos: data.pedidos || [],
-            materiais: data.materiais || [],
-          }, cloudTs);
-        }
-        if (cloudTs) lastAppliedCloudTs = cloudTs;
-        const syncedDate = cloudTs ? new Date(cloudTs) : new Date();
-        localStorage.setItem(LAST_SYNC_KEY, syncedDate.toISOString());
-        emit({ dirty: false, lastSync: syncedDate, error: null });
-      }, (err) => console.error('[cloud] erro no listener:', err));
-    });
-
-    // ==================== EVENTOS DE REDE E VISIBILIDADE ====================
-    window.addEventListener('online', () => {
-      emit({ online: true });
-      if (!userDocRef) return;
-      if (isDirty) {
-        uploadToCloudNow('online-flush');
-      } else {
-        pullFromCloudNow('auto-check', { silentIfUnchanged: true });
-      }
-    });
-
-    window.addEventListener('offline', () => emit({ online: false }));
-
-    document.addEventListener('visibilitychange', () => {
-      if (!userDocRef || !navigator.onLine) return;
-      if (document.visibilityState === 'hidden' && isDirty) {
-        uploadToCloudNow('exit');
-      } else if (document.visibilityState === 'visible' && !isDirty) {
-        pullFromCloudNow('auto-check', { silentIfUnchanged: true });
-      }
-    });
-
-    window.addEventListener('pagehide', () => {
-      if (isDirty && navigator.onLine && userDocRef) {
-        uploadToCloudNow('exit');
-      }
-    });
-  </script>
-
 </body>
 </html>

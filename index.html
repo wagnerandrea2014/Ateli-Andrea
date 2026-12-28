@@ -823,8 +823,8 @@
           <button onclick="imprimirNotaFiscal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98]">
             <i data-lucide="printer" class="w-4 h-4"></i><span>Imprimir / PDF</span>
           </button>
-          <button onclick="baixarNotaHTML()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98]">
-            <i data-lucide="download" class="w-4 h-4"></i><span>Baixar .html</span>
+          <button onclick="enviarReciboWhatsApp()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium shadow-soft transition active:scale-[0.98]">
+            <i data-lucide="message-circle" class="w-4 h-4"></i><span>Enviar no WhatsApp</span>
           </button>
         </div>
       </div>
@@ -2635,26 +2635,40 @@
       setTimeout(() => document.body.classList.remove('printing-nf'), 300);
     }
 
-    function baixarNotaHTML() {
+    function enviarReciboWhatsApp() {
       const id = document.getElementById('nf-pedido')?.value;
       const pedido = pedidos.find(p => p.id === id);
-      if (!pedido) { showToast('Selecione um pedido para baixar.', 'error'); return; }
-      const docHTML = document.getElementById('nf-doc').innerHTML;
-      const full = `<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Recibo — ${pedido.cliente}</title>
-<script src="https://cdn.tailwindcss.com"><\/script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:wght@600;700;900&display=swap" rel="stylesheet">
-<style>body{font-family:'Inter',sans-serif;background:#F7F4F1;padding:24px}.font-display{font-family:'Fraunces',Georgia,serif}</style>
-</head><body><div class="max-w-2xl mx-auto bg-white rounded-2xl p-6">${docHTML}</div></body></html>`;
-      const blob = new Blob([full], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `recibo-${(pedido.cliente || 'cliente').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.html`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Recibo baixado em HTML.');
+      if (!pedido) { showToast('Selecione um pedido primeiro.', 'error'); return; }
+
+      const numero = (document.getElementById('nf-numero')?.value || '').trim() || `NF-${pedido.id.split('-')[1] || '0001'}`;
+      const descExtra = (document.getElementById('nf-descricao')?.value || '').trim();
+      const dataEmissao = formatDataBR(pedido.dataConclusao || pedido.dataSolicitacao || getHojeISO());
+
+      const itensTexto = (pedido.itens || [])
+        .map(i => `• ${i.servicoNome}: ${formatMoeda(i.valor)}`)
+        .join('\n');
+
+      const status = (pedido.status === 'Concluído' && pedido.pago)
+        ? `Pago em ${formatDataBR(pedido.dataPagamento)}`
+        : (pedido.status === 'Concluído' ? 'A receber' : pedido.status);
+
+      let msg = `*RECIBO — AteliêPro*\n`;
+      msg += `Nº ${numero} · ${dataEmissao}\n\n`;
+      msg += `*Cliente:* ${pedido.cliente}\n\n`;
+      msg += `*Serviços:*\n${itensTexto}\n\n`;
+      if (descExtra) msg += `*Obs:* ${descExtra}\n\n`;
+      if (pedido.obs) msg += `*Notas:* ${pedido.obs}\n\n`;
+      msg += `*Total:* ${formatMoeda(pedido.valor)}\n`;
+      msg += `*Status:* ${status}`;
+
+      // Dentro do Kodular (abre direto no menu de compartilhamento / WhatsApp)
+      if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
+        window.AppInventor.setWebViewString('WHATSAPP::' + msg);
+        return;
+      }
+
+      // No navegador comum
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     // ==================== EXPORT / IMPORT ====================

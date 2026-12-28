@@ -2662,8 +2662,9 @@
       msg += `*Status:* ${status}`;
 
       // Dentro do Kodular (abre direto no menu de compartilhamento / WhatsApp)
-      if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
-        window.AppInventor.setWebViewString('WHATSAPP::' + msg);
+      const ponte = window.Kodular || window.AppInventor;
+      if (ponte && typeof ponte.setWebViewString === 'function') {
+        ponte.setWebViewString('WHATSAPP::' + msg);
         return;
       }
 
